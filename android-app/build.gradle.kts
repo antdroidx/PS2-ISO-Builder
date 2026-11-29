@@ -22,7 +22,7 @@ android {
         release { signingConfig = signingConfigs.getByName("development"); isMinifyEnabled = false }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
-    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/licenses"))
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/licenses").get().asFile)
 }
 val licenseAssets by tasks.registering(Sync::class) {
     from(rootProject.file("LICENSE"), rootProject.file("THIRD_PARTY_NOTICES.md"), rootProject.file("LICENSES/Apache-2.0.txt"))
