@@ -41,14 +41,26 @@ val packagePortable by tasks.registering(Exec::class) {
     dependsOn(stagePackage)
     val jdk = javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) }
     val windows = System.getProperty("os.name").startsWith("Windows")
+    val mac = System.getProperty("os.name").contains("Mac")
+    // jpackage requires a positive macOS build major. Keep the public version in Info.plist.
+    val nativeVersion = if (mac) project.version.toString().split('.').mapIndexed { index, part -> if (index == 0) (part.toInt() + 1).toString() else part }.joinToString(".") else project.version.toString()
     executable(jdk.get().metadata.installationPath.file("bin/jpackage" + if (windows) ".exe" else "").asFile)
-    args("--type", "app-image", "--name", "PS2-ISO-Builder", "--app-version", project.version,
+    args("--type", "app-image", "--name", "PS2-ISO-Builder", "--app-version", nativeVersion,
         "--input", layout.buildDirectory.dir("package-input").get().asFile,
         "--main-jar", fatJar.get().archiveFileName.get(), "--main-class", application.mainClass.get(),
         "--dest", layout.buildDirectory.dir("portable").get().asFile,
         "--vendor", "NCAA NEXT", "--description", "PS2 ISO9660/UDF image creator",
         "--add-modules", "java.base,java.desktop,java.logging", "--java-options", "-Xmx512m")
     if (windows) args("--add-launcher", "PS2-ISO-Builder-CLI=${project.file("scripts/cli-launcher.properties")}")
+    if (mac) {
+        val resources = layout.buildDirectory.dir("generated/mac-resources").get().asFile
+        args("--resource-dir", resources, "--mac-package-identifier", "org.ps2isobuilder.desktop")
+        inputs.file("packaging/macos/Info.plist")
+        doFirst {
+            resources.mkdirs()
+            resources.resolve("Info.plist").writeText(project.file("packaging/macos/Info.plist").readText().replace("@APP_VERSION@", project.version.toString()))
+        }
+    }
     inputs.file("scripts/cli-launcher.properties")
     inputs.file(fatJar.flatMap { it.archiveFile }); outputs.dir(layout.buildDirectory.dir("portable"))
 }

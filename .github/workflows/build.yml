@@ -54,6 +54,10 @@ jobs:
           tar -xzf "build/distributions/PS2-ISO-Builder-$APP_VERSION-${{ matrix.platform }}.tar.gz" -C build/smoke
           build/smoke/PS2-ISO-Builder/ps2-iso-builder --version
           build/smoke/PS2-ISO-Builder/ps2-iso-builder list --iso "$RUNNER_TEMP/ps2-synthetic-udf.iso"
+          if [ '${{ runner.os }}' = macOS ]; then
+            VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/smoke/PS2-ISO-Builder/PS2-ISO-Builder.app/Contents/Info.plist)
+            test "$VERSION" = "$APP_VERSION"
+          fi
       - name: Collect downloads
         shell: bash
         run: |
