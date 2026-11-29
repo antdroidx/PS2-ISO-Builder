@@ -27,3 +27,12 @@ Packaging verification caught that jpackage removes native Java commands from
 its compact runtime; a dedicated console launcher replaces the initial batch
 wrapper's java.exe assumption. GUI layout rendering is checked separately from
 interactive file-picker flows. Actual results and limitations: TEST_RESULTS.md.
+
+Initial public repository created at antdroidx/PS2-ISO-Builder. Added cross-platform
+manifest byte preservation and executable wrapper metadata, then validated the
+latest Windows Actions run (46315750330): 22 tests passed/2 optional skipped,
+synthetic independent UDF audit passed, portable package and launcher passed.
+The earlier superseded run was cancelled. Downloaded and smoke-tested CI binaries,
+verified their checksums, and published them as the v0.1.0 prerelease. Record the
+run/source and asset hashes in TEST_RESULTS.md. Public source contains only code,
+licenses and metadata; no original/mod game payload, BIOS or user saves.

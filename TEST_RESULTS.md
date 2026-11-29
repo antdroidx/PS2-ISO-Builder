@@ -30,3 +30,21 @@ limitation, not a passing acceptance result.
 Raw local logs, GUI preview and generated test images are excluded from Git under
 `artifacts/`. GitHub Actions verifies synthetic fixtures only; it does not receive
 user game images or BIOS files. See workflow runs for separate CI results.
+
+## Published CI build
+
+[Windows run 46315750330](https://github.com/antdroidx/PS2-ISO-Builder/actions/runs/46315750330)
+passed on source commit `c4ddcccf7d386d6d547ee58895806f27c2893561`: 24 tests,
+22 passed/2 optional skipped, independent synthetic UDF audit and packaged native
+console version check passed. Downloaded its artifact locally, verified supplied
+checksums, and ran its bundled console launcher and batch wrapper against a real
+ISO inventory. These CI-produced binaries are the v0.1.0 prerelease assets.
+
+Published SHA-256:
+
+- Windows ZIP: `edee23e0c685aa5a9a3513747af8b59d401a225183fa81481339212855664078`
+- Executable JAR: `74a63d19b7f26c40b06bfe7fc82e9153f52f5e2c13f9e7a4ff2caf2c71fc6828`
+
+The earlier run on the initial source commit was cancelled after a subsequent
+commit protected the manifest's exact bytes on Windows checkouts. It is not a
+passing run. No game image or BIOS was included in either run.
