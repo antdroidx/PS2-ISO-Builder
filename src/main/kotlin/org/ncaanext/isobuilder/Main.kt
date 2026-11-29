@@ -12,7 +12,7 @@ import javax.swing.SwingUtilities
 import javax.swing.UIManager
 import kotlin.system.exitProcess
 
-const val VERSION = "0.1.0"
+const val VERSION = "0.2.0"
 fun recipe(): NextIsoRecipe = NextIsoRecipe.read(requireNotNull(IsoProject::class.java.getResourceAsStream("/next-iso-v17.1.tsv")).use { it.readBytes() })
 fun createNcaa(original: File, installer: File, output: File, progress: (NextIsoBuilder.Progress) -> Unit, cancelled: () -> Boolean): File {
     require(original.isFile && installer.isFile && output.isDirectory) { "Choose an original ISO, official installer ZIP and existing output folder." }

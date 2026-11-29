@@ -13,10 +13,14 @@
 
 ## Later
 
+- [x] Independent Android app using shared core, direct shared/SD storage and foreground jobs.
+- [x] macOS Intel/Apple Silicon and Linux x64 runtime package/build definitions.
+- [ ] Physical Android/SD-card acceptance and interactive macOS/Linux desktop acceptance.
+
 - [ ] Saved edit projects and comparison/export of change manifests.
 - [ ] Tree navigation, drag/drop and richer file inspection.
 - [ ] Evaluate fixed-LBA/in-place-size-preserving replacement as a distinct mode.
 - [ ] Preserve or explicitly reconstruct additional mastering metadata and layer layouts.
 - [ ] Broader ISO naming/layout coverage based on real fixtures.
-- [ ] Packaged/tested Linux and macOS applications and signing.
+- [ ] Desktop code signing/notarization and broader platform/device testing.
 - [ ] Additional versioned creation profiles with independent metadata updates.

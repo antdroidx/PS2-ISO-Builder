@@ -2,14 +2,18 @@ import org.gradle.api.tasks.bundling.Jar
 
 plugins {
     kotlin("jvm") version "2.4.0"
+    id("com.android.application") version "9.2.1" apply false
     application
 }
 group = "org.ncaanext"
-version = "0.1.0"
+version = "0.2.0"
 repositories { mavenCentral() }
 kotlin { jvmToolchain(21) }
 application { mainClass.set("org.ncaanext.isobuilder.MainKt") }
-dependencies { testImplementation("junit:junit:4.13.2") }
+dependencies { implementation(project(":core")); testImplementation("junit:junit:4.13.2") }
+kotlin.sourceSets.main {
+    kotlin.exclude("com/armsx2/next/**", "org/ncaanext/isobuilder/IsoProject.kt")
+}
 tasks.test {
     useJUnit(); testLogging { events("failed", "skipped") }
     val fixture = providers.environmentVariable("NEXT_UDF_AUDIT_FIXTURE")
@@ -59,3 +63,21 @@ tasks.register<Zip>("portableZip") {
     }
     doFirst { check(System.getProperty("os.name").startsWith("Windows")) { "This ZIP task packages Windows. Use fatJar on other systems." } }
 }
+val osName = System.getProperty("os.name").lowercase()
+val desktopPlatform = (if (osName.contains("mac")) "macos" else if (osName.contains("windows")) "windows" else "linux") +
+    "-" + (if (System.getProperty("os.arch").lowercase() in setOf("aarch64", "arm64")) "arm64" else "x64")
+tasks.register<Tar>("portableTar") {
+    dependsOn(packagePortable)
+    compression = Compression.GZIP
+    archiveFileName.set("PS2-ISO-Builder-${project.version}-$desktopPlatform.tar.gz")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    into("PS2-ISO-Builder") {
+        from(layout.buildDirectory.dir("portable"))
+        from("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "TEST_RESULTS.md", "PROVENANCE.md", "ROADMAP.md", "DEVELOPMENT_LOG.md")
+        from("LICENSES") { into("LICENSES") }
+        from("scripts/ps2-iso-builder")
+    }
+    eachFile { permissions { unix(if (file.canExecute() || name == "ps2-iso-builder") "rwxr-xr-x" else "rw-r--r--") } }
+    onlyIf { !osName.contains("windows") }
+}
+tasks.register("portableArchive") { dependsOn(if (osName.contains("windows")) "portableZip" else "portableTar") }

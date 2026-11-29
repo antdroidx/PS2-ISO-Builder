@@ -49,3 +49,32 @@ Cache fix verified locally by deleting the reserved synthetic export and observi
 Actions run 46316306434 on 3dea93c passed. Cancelled duplicate workflow-dispatch run
 46316306644 at the same source. The tested/published application code is unchanged;
 this follow-up corrects CI output tracking and release idempotence only.
+
+## 2026-11-29 — Android correction and cross-platform packages (0.2.0)
+
+The user clarified the intended standalone tool was Android, asked to keep Windows,
+and then requested macOS/Linux support. Retained Windows; extracted a shared :core
+JVM module without Swing, and added an opt-in :android-app with independent package
+org.ps2isobuilder.android (versionCode 1/versionName 0.2.0). Direct shared-storage
+and SD-volume browsing uses user-granted file access, not large private-storage ISO
+copies. Added add/remove/replace/rename/extract/save UI, foreground progress/cancel,
+background operation, interrupted-job recovery, rotation state and packaged licenses.
+No BIOS, emulator engine, game, or installer payload is bundled.
+
+Android API36 x86_64 emulator: two small tests passed (one optional fixture skipped),
+then explicit full-size service editing passed in 164.378s, including cancellation,
+background continuation and unchanged source hash. Its 83-file result matched the
+host rebuild byte for byte, SHA-256
+dcc9de57c4b1576cae889726c099bb33f5c8a37de787f0d83eca433190240002.
+Independent pycdlib validated all 83 UDF/ISO payloads. Release UI tested through
+actual all-files permission settings, ISO browsing, replacement confirmation and
+rebuild completion; independent inspection verified the replacement bytes. Shared
+desktop JVM suite passed after the module extraction. No physical-device or SD-card
+testing is claimed.
+
+Added Linux x64 and macOS arm64/x64 native runtime archive definitions and CI jobs,
+with tar executable permission preservation and extracted-launcher checks. Windows
+remains a ZIP. macOS distribution is not notarized. CI packages Android with its
+retained encrypted development signer, certificate SHA-256
+712290adeb131a53871268da5c661a2437c7df8314342de002ada27fc1a1abac.
+Platform CI build/launcher results will be recorded after observed completion.

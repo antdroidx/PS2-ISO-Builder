@@ -6,67 +6,123 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  APP_VERSION: 0.2.0
 jobs:
-  windows:
-    runs-on: windows-latest
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-latest, platform: windows-x64}
+          - {runner: ubuntu-24.04, platform: linux-x64}
+          - {runner: macos-latest, platform: macos-arm64}
+          - {runner: macos-15-intel, platform: macos-x64}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
+        with: {distribution: temurin, java-version: '21'}
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+        with: {python-version: '3.12'}
       - name: Test and package
-        shell: pwsh
+        shell: bash
         env:
           NEXT_UDF_AUDIT_FIXTURE: ${{ runner.temp }}/ps2-synthetic-udf.iso
         run: |
-          ./gradlew.bat --no-daemon test fatJar portableZip --console=plain
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./gradlew --no-daemon test fatJar portableArchive --console=plain
           python -m pip install pycdlib==1.22.0
+          python scripts/audit_next_udf.py "$NEXT_UDF_AUDIT_FIXTURE" > build/udf-independent-audit.json
+          java -jar "build/libs/PS2-ISO-Builder-$APP_VERSION.jar" --version
+      - name: Smoke test extracted Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive "build/distributions/PS2-ISO-Builder-$env:APP_VERSION-windows-x64.zip" build/smoke
+          ./build/smoke/PS2-ISO-Builder/PS2-ISO-Builder-CLI.exe --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/audit_next_udf.py "$env:NEXT_UDF_AUDIT_FIXTURE" | Set-Content -Encoding utf8 build/udf-independent-audit.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          java -jar build/libs/PS2-ISO-Builder-0.1.0.jar --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./build/portable/PS2-ISO-Builder/PS2-ISO-Builder-CLI.exe --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $files = @('build/libs/PS2-ISO-Builder-0.1.0.jar', 'build/distributions/PS2-ISO-Builder-0.1.0-windows-x64.zip')
-          $lines = foreach ($file in $files) { $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLower(); "$hash  $([IO.Path]::GetFileName($file))" }
-          $lines | Set-Content -Encoding utf8 build/distributions/SHA256SUMS.txt
+      - name: Smoke test extracted Unix package
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p build/smoke
+          tar -xzf "build/distributions/PS2-ISO-Builder-$APP_VERSION-${{ matrix.platform }}.tar.gz" -C build/smoke
+          build/smoke/PS2-ISO-Builder/ps2-iso-builder --version
+          build/smoke/PS2-ISO-Builder/ps2-iso-builder list --iso "$RUNNER_TEMP/ps2-synthetic-udf.iso"
+      - name: Collect downloads
+        shell: bash
+        run: |
+          mkdir -p build/downloads
+          cp build/distributions/* build/downloads/
+          if [ '${{ matrix.platform }}' = windows-x64 ]; then cp "build/libs/PS2-ISO-Builder-$APP_VERSION.jar" build/downloads/; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: PS2-ISO-Builder-Windows
+          name: PS2-ISO-Builder-${{ matrix.platform }}
           path: |
-            build/libs/PS2-ISO-Builder-0.1.0.jar
-            build/distributions/PS2-ISO-Builder-0.1.0-windows-x64.zip
-            build/distributions/SHA256SUMS.txt
+            build/downloads/*
             build/test-results/test/*.xml
             build/udf-independent-audit.json
           retention-days: 30
           if-no-files-found: error
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Restore retained Android development signer
+        env:
+          SIGNING_KEY: ${{ secrets.PS2_ISO_BUILDER_DEVELOPMENT_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          test -n "$SIGNING_KEY"
+          umask 077
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/ps2-iso-builder-development.keystore"
+      - name: Build signed APK and device-test APK
+        env:
+          PS2_ISO_KEYSTORE: ${{ runner.temp }}/ps2-iso-builder-development.keystore
+        shell: bash
+        run: |
+          ./gradlew --no-daemon -PincludeAndroid=true :android-app:assembleRelease :android-app:assembleDebugAndroidTest --console=plain
+          mkdir -p android-app/build/downloads
+          cp android-app/build/outputs/apk/release/android-app-release.apk "android-app/build/downloads/PS2-ISO-Builder-$APP_VERSION-Android.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "android-app/build/downloads/PS2-ISO-Builder-$APP_VERSION-Android.apk" | tee android-app/build/downloads/android-signature.txt
+          grep -q '712290adeb131a53871268da5c661a2437c7df8314342de002ada27fc1a1abac' android-app/build/downloads/android-signature.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "android-app/build/downloads/PS2-ISO-Builder-$APP_VERSION-Android.apk" | grep "name='org.ps2isobuilder.android'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PS2-ISO-Builder-Android
+          path: android-app/build/downloads/*
+          retention-days: 30
+          if-no-files-found: error
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: windows
+    needs: [desktop, android]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    permissions: {contents: write}
     steps:
       - uses: actions/download-artifact@v4
-        with:
-          name: PS2-ISO-Builder-Windows
-          path: artifacts
+        with: {pattern: 'PS2-ISO-Builder-*', path: artifacts}
       - name: Publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo 'Release already published; retaining its existing verified assets.'
+            echo 'Release already published; retaining verified assets.'
             exit 0
           fi
-          mapfile -t FILES < <(find artifacts -type f \( -name '*.jar' -o -name '*.zip' -o -name SHA256SUMS.txt \))
-          gh release create "$GITHUB_REF_NAME" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PS2 ISO Builder $GITHUB_REF_NAME" --notes 'Initial PS2 DVD ISO editor. Rebuilds change LBAs; test compatibility with your game. No game or BIOS bundled. See repository README and TEST_RESULTS.md.'
+          mapfile -t FILES < <(find artifacts -type f \( -name '*.jar' -o -name '*.zip' -o -name '*.tar.gz' -o -name '*.apk' \))
+          : > SHA256SUMS.txt
+          for file in "${FILES[@]}"; do printf '%s  %s\n' "$(sha256sum "$file" | cut -d' ' -f1)" "$(basename "$file")" >> SHA256SUMS.txt; done
+          gh release create "$GITHUB_REF_NAME" "${FILES[@]}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PS2 ISO Builder $GITHUB_REF_NAME — Android and desktop" --notes 'Android APK plus Windows, Linux and macOS runtime packages. Rebuilding changes LBAs; test your game. No game or BIOS bundled. See README and TEST_RESULTS.md.'

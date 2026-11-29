@@ -1,5 +1,7 @@
 # Initial validation — 0.1.0
 
+See the 0.2.0 Android/cross-platform section below for the expanded application.
+
 Local Windows x64 validation, November 29, 2026.
 
 - JVM suite: 24 tests; the standard run passes 22 and skips two optional fixtures.
@@ -58,3 +60,24 @@ passed on `3dea93c` after that cache correction. A local regression also removed
 the exported fixture, reran tests with `FROM-CACHE`, and independently decoded the
 restored ISO successfully. A duplicate manual run at the same source was cancelled;
 it is not counted as a pass. Published v0.1.0 assets retain their verified hashes.
+
+## Android and shared-core validation — 0.2.0
+
+- Desktop unit tests passed after shared-core extraction: 24 total, 22 passed and
+  2 optional GUI/full-disc fixtures skipped.
+- API36 x86_64 Android emulator: 2 small tests passed, 1 explicit full-disc fixture
+  skipped in the normal run. Service edit/save/extract preserved the source and
+  unrelated save sentinel, with add/remove/replace/rename and empty folders checked.
+- Explicit full-size Android service test passed in 164.378 seconds. It cancelled
+  a hash pass, then rebuilt while the Activity was in the background. The source
+  SHA-256 was retained and the output contained 83 files.
+- Android and desktop output SHA-256 matched:
+  `dcc9de57c4b1576cae889726c099bb33f5c8a37de787f0d83eca433190240002`.
+  Independent pycdlib validated all 83 files through both filesystems.
+- Signed release UI: navigated the actual Android file-access settings and browser,
+  opened a synthetic ISO, replaced DATA/KEEP.DAT and saved a new ISO. Independent
+  parsing verified its UDF/ISO payloads and exact replacement bytes.
+- Android app uses its own package, no emulator/BIOS, and direct shared/SD storage.
+  Physical-device, real SD-card and older-Android acceptance are still open. These
+  are emulator tests, not physical-device tests. Desktop interactive macOS/Linux
+  acceptance is distinct from their CI compilation/CLI launcher checks.

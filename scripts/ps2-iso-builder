@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -x "$base/PS2-ISO-Builder.app/Contents/MacOS/PS2-ISO-Builder" ]; then
+    exec "$base/PS2-ISO-Builder.app/Contents/MacOS/PS2-ISO-Builder" "$@"
+fi
+exec "$base/PS2-ISO-Builder/bin/PS2-ISO-Builder" "$@"

@@ -1,6 +1,6 @@
 # PS2 ISO Builder
 
-A standalone desktop tool for browsing and rebuilding PlayStation 2 DVD images.
+A standalone Android and desktop tool for browsing and rebuilding PlayStation 2 DVD images.
 Open an existing ISO, extract files for editing, add files/folders, remove or
 replace entries, rename paths, then save a **new** ISO. The original image stays
 unchanged. No emulator or PS2 BIOS is needed.
@@ -8,15 +8,38 @@ unchanged. No emulator or PS2 BIOS is needed.
 The optional **Create NCAA NEXT 27** profile creates NEXT 27 v17.1 from your
 original USA NCAA Football 06 ISO and the official installer ZIP.
 
-## Windows download
+## Downloads
 
-Download the Windows x64 ZIP from [Releases](https://github.com/antdroidx/PS2-ISO-Builder/releases),
-extract the entire folder, and run `PS2-ISO-Builder.exe`. The portable application
-includes a Java runtime. Keep its `app` and `runtime` folders alongside the EXE.
-There is no installer and no separate Java installation is needed.
+Download platform packages from [Releases](https://github.com/antdroidx/PS2-ISO-Builder/releases).
 
-The executable JAR is also available for Windows, Linux and macOS with Java 21+.
-Only Windows is packaged with a runtime in this initial release.
+| Platform | Package | Launch |
+|---|---|---|
+| Android 8+ | `PS2-ISO-Builder-0.2.0-Android.apk` | Install the independent `org.ps2isobuilder.android` app. |
+| Windows x64 | `windows-x64.zip` | Extract the entire folder; run `PS2-ISO-Builder.exe`. |
+| Linux x64 | `linux-x64.tar.gz` | Extract; run `./ps2-iso-builder` from its top folder. |
+| macOS Apple Silicon | `macos-arm64.tar.gz` | Extract; open the bundled `.app`. |
+| macOS Intel | `macos-x64.tar.gz` | Extract; open the bundled `.app`. |
+| Java 21+ | Executable `.jar` | `java -jar PS2-ISO-Builder-0.2.0.jar` |
+
+Desktop packages include their own Java runtime. Keep each package's application
+and runtime files together. macOS packages are not notarized; approval is controlled
+by macOS. The original Windows 0.1.0 release is retained.
+
+## Android storage and background operations
+
+Grant the requested file access, then use the built-in browser for internal shared
+storage or an external SD card where Android permits direct read/write access.
+Game data does not need to be under `Android/data`; large ISO files are not copied
+into private app storage. Cloud-only/document-provider sources are not supported
+by this initial direct-file browser. File access can be revoked in Android settings.
+
+Editing actions mirror the desktop editor: open, filter, select entries, extract,
+add files/folders, replace, remove, rename, and save a rebuilt copy. Output paths
+can be copied from the completion dialog. The NCAA NEXT creation tab is separate.
+Build/extract operations use a foreground service with progress and cancellation,
+so they can continue while the screen is closed or the app is in the background.
+After process interruption, choose **Recover** for the output folder before retrying.
+Edit plans are in memory; they do not survive process termination yet.
 
 ## Edit an ISO
 
@@ -75,12 +98,12 @@ validation, not physical-device testing performed by this project's agent.
 In the portable folder use `PS2-ISO-Builder-CLI.bat`. With Java 21+ use:
 
 ```text
-java -jar PS2-ISO-Builder-0.1.0.jar --help
-java -jar PS2-ISO-Builder-0.1.0.jar list --iso game.iso
-java -jar PS2-ISO-Builder-0.1.0.jar extract --iso game.iso --path DATA --output work
-java -jar PS2-ISO-Builder-0.1.0.jar edit --iso game.iso --output output --replace DATA/FILE.DAT=edited.dat --add EXTRA/NOTE.TXT=note.txt --remove DATA/UNUSED.DAT
-java -jar PS2-ISO-Builder-0.1.0.jar ncaa --original original.iso --installer official.zip --output output
-java -jar PS2-ISO-Builder-0.1.0.jar recover --output output
+java -jar PS2-ISO-Builder-0.2.0.jar --help
+java -jar PS2-ISO-Builder-0.2.0.jar list --iso game.iso
+java -jar PS2-ISO-Builder-0.2.0.jar extract --iso game.iso --path DATA --output work
+java -jar PS2-ISO-Builder-0.2.0.jar edit --iso game.iso --output output --replace DATA/FILE.DAT=edited.dat --add EXTRA/NOTE.TXT=note.txt --remove DATA/UNUSED.DAT
+java -jar PS2-ISO-Builder-0.2.0.jar ncaa --original original.iso --installer official.zip --output output
+java -jar PS2-ISO-Builder-0.2.0.jar recover --output output
 ```
 
 Quote arguments containing spaces. Output folders must already exist. Editing
@@ -92,16 +115,34 @@ it verifies that its output matches your edit plan.
 
 ```text
 gradlew.bat test fatJar
-gradlew.bat portableZip
+gradlew.bat portableArchive
 ```
 
 Gradle uses JDK 21 via toolchains and caches dependencies/compilation. If rebuilding
 an existing portable app image after source changes, run `gradlew.bat clean` first.
-Build outputs are under `build/`. GitHub Actions builds and tests the Windows ZIP
-and executable JAR on pushes/manual runs; version tags publish a prerelease.
+Build outputs are under `build/`. GitHub Actions builds the Android APK, executable
+JAR and desktop archives on pushes/manual runs; version tags publish a prerelease.
+Desktop jobs run unit tests and independent filesystem/launcher checks. Android
+device tests are run locally; compiling their APK in CI is not a device-test pass.
 Only explicit application outputs and test reports are uploaded, never disc images.
 
 See [development log](DEVELOPMENT_LOG.md), [roadmap](ROADMAP.md),
 [test results](TEST_RESULTS.md) and [source provenance](PROVENANCE.md).
 
 GPL-3.0-or-later. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+### Android development
+
+The shared `:core` module contains the ISO engine without Swing or Android UI.
+The desktop project and optional `:android-app` module depend on it. Android is
+opted into the Gradle build so desktop-only builds need no Android SDK:
+
+```text
+gradlew.bat -PincludeAndroid=true :android-app:assembleDebug :android-app:assembleDebugAndroidTest
+```
+
+Set `ANDROID_HOME` to an SDK with platform 36/build-tools 36.0.0. Signed release
+builds use `PS2_ISO_KEYSTORE` (or the local development keystore path configured in
+the Android module); repository CI restores its retained development key from
+`PS2_ISO_BUILDER_DEVELOPMENT_KEYSTORE_BASE64`. No key is committed. The app uses
+its own signing identity and package, independent of NCAA NEXT Android.
