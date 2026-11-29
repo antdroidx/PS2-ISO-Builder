@@ -36,3 +36,8 @@ The earlier superseded run was cancelled. Downloaded and smoke-tested CI binarie
 verified their checksums, and published them as the v0.1.0 prerelease. Record the
 run/source and asset hashes in TEST_RESULTS.md. Public source contains only code,
 licenses and metadata; no original/mod game payload, BIOS or user saves.
+
+Publishing the prerelease also triggered a redundant tag build at the already
+validated source commit. Cancelled run 46316092675 to avoid rebuilding/re-publishing
+the same version. Made future release jobs retain an existing release's verified
+assets instead of trying to create a duplicate. No published assets were replaced.

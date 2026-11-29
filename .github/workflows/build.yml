@@ -64,5 +64,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already published; retaining its existing verified assets.'
+            exit 0
+          fi
           mapfile -t FILES < <(find artifacts -type f \( -name '*.jar' -o -name '*.zip' -o -name SHA256SUMS.txt \))
           gh release create "$GITHUB_REF_NAME" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "PS2 ISO Builder $GITHUB_REF_NAME" --notes 'Initial PS2 DVD ISO editor. Rebuilds change LBAs; test compatibility with your game. No game or BIOS bundled. See repository README and TEST_RESULTS.md.'

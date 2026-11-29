@@ -48,3 +48,5 @@ Published SHA-256:
 The earlier run on the initial source commit was cancelled after a subsequent
 commit protected the manifest's exact bytes on Windows checkouts. It is not a
 passing run. No game image or BIOS was included in either run.
+The automatic tag run 46316092675 was also cancelled after publication because its
+source had already passed run 46315750330; it is not an additional validation pass.
