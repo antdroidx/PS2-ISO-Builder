@@ -17,8 +17,8 @@ Download platform packages from [Releases](https://github.com/antdroidx/PS2-ISO-
 | Android 8+ | `PS2-ISO-Builder-0.2.0-Android.apk` | Install the independent `org.ps2isobuilder.android` app. |
 | Windows x64 | `windows-x64.zip` | Extract the entire folder; run `PS2-ISO-Builder.exe`. |
 | Linux x64 | `linux-x64.tar.gz` | Extract; run `./ps2-iso-builder` from its top folder. |
-| macOS Apple Silicon | `macos-arm64.tar.gz` | Extract; open the bundled `.app`. |
-| macOS Intel | `macos-x64.tar.gz` | Extract; open the bundled `.app`. |
+| macOS 11+ Apple Silicon | `macos-arm64.tar.gz` | Extract; open the bundled `.app`. |
+| macOS 11+ Intel | `macos-x64.tar.gz` | Extract; open the bundled `.app`. |
 | Java 21+ | Executable `.jar` | `java -jar PS2-ISO-Builder-0.2.0.jar` |
 
 Desktop packages include their own Java runtime. Keep each package's application

@@ -11,11 +11,14 @@
 - [x] Command-line equivalents and portable Windows packaging with runtime.
 - [ ] Broader game/device boot acceptance beyond the NCAA NEXT creator report.
 
-## Later
+## 0.2 — Android and cross-platform distribution
 
 - [x] Independent Android app using shared core, direct shared/SD storage and foreground jobs.
 - [x] macOS Intel/Apple Silicon and Linux x64 runtime package/build definitions.
+- [x] CI unit tests, independent UDF audit and extracted native launcher checks on each desktop platform.
 - [ ] Physical Android/SD-card acceptance and interactive macOS/Linux desktop acceptance.
+
+## Later
 
 - [ ] Saved edit projects and comparison/export of change manifests.
 - [ ] Tree navigation, drag/drop and richer file inspection.

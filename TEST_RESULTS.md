@@ -81,3 +81,32 @@ it is not counted as a pass. Published v0.1.0 assets retain their verified hashe
   Physical-device, real SD-card and older-Android acceptance are still open. These
   are emulator tests, not physical-device tests. Desktop interactive macOS/Linux
   acceptance is distinct from their CI compilation/CLI launcher checks.
+
+### Observed 0.2.0 release checks
+
+[CI run 46321134293](https://github.com/antdroidx/PS2-ISO-Builder/actions/runs/46321134293)
+passed on code commit `460a810`: Android APK signing/package checks and all four
+desktop targets (Windows x64, Linux x64, macOS arm64, macOS x64) passed. Each
+desktop executed 24 unit tests (22 passed/2 optional skipped), an independent UDF
+audit, and its extracted native launcher's CLI check. Linux/macOS launcher checks
+also read the synthetic ISO. Interactive Mac/Linux GUI behavior is not claimed.
+
+Downloaded all six CI application assets. Verified Unix executable permissions,
+Mac public version 0.2.0, and Android signature/alignment; installed the CI APK over
+the local release and confirmed file permission retention. APK SHA-256:
+`78d23b26b1a7f095ef6ac360cdaf2081cb3a29c4961593e949abdac2838d73dd`.
+The Android signing certificate is
+`712290adeb131a53871268da5c661a2437c7df8314342de002ada27fc1a1abac`.
+
+The final signed Android UI also created a full NCAA NEXT image from the supplied
+original and official ZIP while in the background. Completion/state and whole-file
+SHA-256 were checked: `cf44862cb33b9526d60b43787afabf3af17345fa7a230adf17f8ee0a218b013f`,
+identical to the previously working creator. This is creation verification, not
+gameplay testing by this file-editing application.
+
+The preceding matrix failed on macOS because jpackage rejects a zero leading
+bundle build number. Packaging now uses a positive internal Mac build counter
+(1.2.0) while its Info.plist and UI retain public version 0.2.0. Both architectures
+passed after correction. An earlier source-set provider configuration error was
+also corrected before the successful release build. Failed/cancelled runs are not
+counted as successful validation. See the release's checksums for every asset.

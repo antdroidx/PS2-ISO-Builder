@@ -78,3 +78,19 @@ remains a ZIP. macOS distribution is not notarized. CI packages Android with its
 retained encrypted development signer, certificate SHA-256
 712290adeb131a53871268da5c661a2437c7df8314342de002ada27fc1a1abac.
 Platform CI build/launcher results will be recorded after observed completion.
+
+Observed final matrix 46321134293 on 460a810: all four desktop targets plus Android
+passed. Each desktop ran 22 passing tests/2 optional skips, independent UDF audit
+and extracted launcher checks. First Mac attempts rejected version 0.2.0's leading
+zero; use a positive internal bundle build number and retain public version in a
+generated Info.plist template. Verified both downloaded Mac plist versions and tar
+executable permissions. Windows/Linux earlier passed and passed again in the final
+matrix. Android generated-license source-set provider restriction was corrected.
+
+Final signed Android UI additionally built NEXT 27 from original + official ZIP
+while backgrounded; completed image hash matches cf44862c...18b013f. Its debug/editor
+test images were removed only after verifying ownership markers to free AVD test
+space; original/installer inputs and host originals were retained. Downloaded CI
+APK installed as an update with the same signer and retained file access. APK SHA
+78d23b26b1a7f095ef6ac360cdaf2081cb3a29c4961593e949abdac2838d73dd.
+No physical Android, SD-card, or interactive Mac/Linux test is claimed.
