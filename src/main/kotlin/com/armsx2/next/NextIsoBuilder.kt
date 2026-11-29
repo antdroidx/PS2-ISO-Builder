@@ -190,4 +190,3 @@ class NextIsoBuilder(private val recipe: NextIsoRecipe, private val freeSpace: (
         }
     }
 }
-
