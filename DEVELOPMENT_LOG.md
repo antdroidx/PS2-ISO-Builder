@@ -37,7 +37,9 @@ verified their checksums, and published them as the v0.1.0 prerelease. Record th
 run/source and asset hashes in TEST_RESULTS.md. Public source contains only code,
 licenses and metadata; no original/mod game payload, BIOS or user saves.
 
-Publishing the prerelease also triggered a redundant tag build at the already
-validated source commit. Cancelled run 46316092675 to avoid rebuilding/re-publishing
-the same version. Made future release jobs retain an existing release's verified
-assets instead of trying to create a duplicate. No published assets were replaced.
+Publishing also triggered tag run 46316092675. It completed before cancellation
+could be applied and failed the independent audit: cached Gradle test results did
+not restore the undeclared synthetic ISO export. The application build/unit checks
+were not the failure. Declared the export as a named test output so cache restores
+include it; opted external GUI/full-disc fixtures out of task caching. Made future
+release jobs retain existing verified assets. No published assets were replaced.

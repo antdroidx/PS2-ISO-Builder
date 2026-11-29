@@ -10,7 +10,15 @@ repositories { mavenCentral() }
 kotlin { jvmToolchain(21) }
 application { mainClass.set("org.ncaanext.isobuilder.MainKt") }
 dependencies { testImplementation("junit:junit:4.13.2") }
-tasks.test { useJUnit(); testLogging { events("failed", "skipped") } }
+tasks.test {
+    useJUnit(); testLogging { events("failed", "skipped") }
+    val fixture = providers.environmentVariable("NEXT_UDF_AUDIT_FIXTURE")
+    inputs.property("exportIndependentUdfFixture", fixture.isPresent)
+    if (fixture.isPresent) outputs.file(fixture).withPropertyName("independentUdfFixture")
+    if (providers.environmentVariable("PS2_GUI_PREVIEW").isPresent || providers.environmentVariable("NEXT_TEST_ORIGINAL_ISO").isPresent) {
+        doNotTrackState("Opt-in GUI/full-disc tests use external local fixtures")
+    }
+}
 tasks.jar { archiveClassifier.set("thin") }
 
 val fatJar by tasks.registering(Jar::class) {

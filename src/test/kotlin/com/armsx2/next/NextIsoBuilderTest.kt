@@ -115,7 +115,11 @@ class NextIsoBuilderTest {
     @Test fun udfBridgeSharesIsoExtentsAndRejectsMissingOrCorruptMetadata() = fixture { _, source ->
         FileInputStream(source).use { assertTrue(NextUdfBridge.matchesIso(it.channel)) }
         // Optional CI export contains synthetic fixture bytes only; independently decoded by pycdlib.
-        System.getenv("NEXT_UDF_AUDIT_FIXTURE")?.let { source.copyTo(File(it)) }
+        System.getenv("NEXT_UDF_AUDIT_FIXTURE")?.let {
+            val destination = File(it)
+            require(destination.name == "ps2-synthetic-udf.iso") { "Use the reserved synthetic fixture filename." }
+            source.copyTo(destination, overwrite = true)
+        }
         java.io.RandomAccessFile(source, "rw").use { it.seek(19L * 2048 + 1); it.write("BROKE".toByteArray()) }
         assertThrows(IllegalArgumentException::class.java) { FileInputStream(source).use { NextIso9660.validateAuthoredBootMedia(it.channel) } }
         java.io.RandomAccessFile(source, "rw").use {

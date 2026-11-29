@@ -48,5 +48,7 @@ Published SHA-256:
 The earlier run on the initial source commit was cancelled after a subsequent
 commit protected the manifest's exact bytes on Windows checkouts. It is not a
 passing run. No game image or BIOS was included in either run.
-The automatic tag run 46316092675 was also cancelled after publication because its
-source had already passed run 46315750330; it is not an additional validation pass.
+Automatic tag run 46316092675 failed its independent audit because cached tests
+did not restore an undeclared synthetic ISO export. It was not cancelled and is
+not a passing run. The fixture is now declared as a Gradle test output, ensuring
+cache hits restore it. The earlier published application binaries are unchanged.
