@@ -43,3 +43,9 @@ not restore the undeclared synthetic ISO export. The application build/unit chec
 were not the failure. Declared the export as a named test output so cache restores
 include it; opted external GUI/full-disc fixtures out of task caching. Made future
 release jobs retain existing verified assets. No published assets were replaced.
+
+Cache fix verified locally by deleting the reserved synthetic export and observing
+`:test FROM-CACHE` restore it; independent pycdlib audit then passed. Follow-up
+Actions run 46316306434 on 3dea93c passed. Cancelled duplicate workflow-dispatch run
+46316306644 at the same source. The tested/published application code is unchanged;
+this follow-up corrects CI output tracking and release idempotence only.

@@ -52,3 +52,9 @@ Automatic tag run 46316092675 failed its independent audit because cached tests
 did not restore an undeclared synthetic ISO export. It was not cancelled and is
 not a passing run. The fixture is now declared as a Gradle test output, ensuring
 cache hits restore it. The earlier published application binaries are unchanged.
+
+[Follow-up run 46316306434](https://github.com/antdroidx/PS2-ISO-Builder/actions/runs/46316306434)
+passed on `3dea93c` after that cache correction. A local regression also removed
+the exported fixture, reran tests with `FROM-CACHE`, and independently decoded the
+restored ISO successfully. A duplicate manual run at the same source was cancelled;
+it is not counted as a pass. Published v0.1.0 assets retain their verified hashes.
