@@ -12,11 +12,10 @@ import javax.swing.SwingUtilities
 import javax.swing.UIManager
 import kotlin.system.exitProcess
 
-const val VERSION = "0.2.0"
+const val VERSION = "0.3.0"
 fun recipe(): NextIsoRecipe = NextIsoRecipe.read(requireNotNull(IsoProject::class.java.getResourceAsStream("/next-iso-v17.1.tsv")).use { it.readBytes() })
 fun createNcaa(original: File, installer: File, output: File, progress: (NextIsoBuilder.Progress) -> Unit, cancelled: () -> Boolean): File {
-    require(original.isFile && installer.isFile && output.isDirectory) { "Choose an original ISO, official installer ZIP and existing output folder." }
-    return FileInputStream(original).use { NextIsoBuilder(recipe()).build(it.channel, { installer.inputStream() }, output, progress, cancelled) }
+    return NextInstaller.build(original, installer, output, progress, cancelled)
 }
 val HELP = """
 PS2 ISO Builder $VERSION — ISO9660/UDF DVD editor
@@ -28,7 +27,8 @@ No arguments: open the desktop interface.
           [--replace ISO/PATH=local-file] [--add ISO/PATH=local-file]
           [--add-folder ISO/FOLDER=local-folder] [--remove ISO/PATH]
           [--rename OLD/PATH=NEW/PATH]...
-  ncaa    --original game.iso --installer official-v17.1.zip --output folder
+  ncaa    --original game.iso --installer official-installer.zip --output folder
+  create  --folder prepared-game --output folder [--label PS2_DISC]
   recover --output folder
   --help | --version
 
@@ -36,7 +36,8 @@ Edits run in the order supplied. Save creates a new job folder and ISO; source
 files are never overwritten. recover discards only recognized interrupted jobs.
 Supports 2048-byte-sector PS2 DVD ISO9660 images with conventional uppercase names.
 Rebuilding relocates files and can break games that depend on fixed LBAs.
-No game, mod installer or BIOS is bundled. NCAA profile supports NEXT 27 v17.1.
+No game, mod installer or BIOS is bundled. NCAA installers use the mod/ layout,
+independent of release number. Other layouts can use a prepared game folder.
 """.trimIndent()
 
 fun cli(args: Array<String>, out: PrintStream = System.out, err: PrintStream = System.err): Int {
@@ -46,7 +47,7 @@ fun cli(args: Array<String>, out: PrintStream = System.out, err: PrintStream = S
     try {
         if (args.contentEquals(arrayOf("--help"))) { out.println(HELP); return 0 }
         if (args.contentEquals(arrayOf("--version"))) { out.println("PS2 ISO Builder $VERSION"); return 0 }
-        require(args.isNotEmpty() && args[0] in setOf("list", "extract", "edit", "ncaa", "recover")) { "Choose list, extract, edit, ncaa or recover. Use --help." }
+        require(args.isNotEmpty() && args[0] in setOf("list", "extract", "edit", "create", "ncaa", "recover")) { "Choose list, extract, edit, create, ncaa or recover. Use --help." }
         val command = args[0]; val options = mutableListOf<Pair<String, String>>()
         var i = 1
         while (i < args.size) { require(i + 1 < args.size && args[i].startsWith("--")) { "Each option needs a value." }; options += args[i] to args[i + 1]; i += 2 }
@@ -54,6 +55,7 @@ fun cli(args: Array<String>, out: PrintStream = System.out, err: PrintStream = S
             "list" -> setOf("--iso")
             "extract" -> setOf("--iso", "--output", "--path")
             "edit" -> setOf("--iso", "--output", "--label", "--replace", "--add", "--add-folder", "--remove", "--rename")
+            "create" -> setOf("--folder", "--output", "--label")
             "ncaa" -> setOf("--original", "--installer", "--output")
             else -> setOf("--output")
         }
@@ -69,6 +71,7 @@ fun cli(args: Array<String>, out: PrintStream = System.out, err: PrintStream = S
             }
         }
         when (command) {
+            "create" -> { val project = IsoProject.fromFolder(file("--folder")); out.println(project.rebuild(file("--output"), one("--label", project.label), progress, cancelled::get).canonicalPath) }
             "ncaa" -> out.println(createNcaa(file("--original"), file("--installer"), file("--output"), progress, cancelled::get).canonicalPath)
             "recover" -> { val root = file("--output"); require(root.isDirectory); IsoProject.recover(root); NextIsoBuilder.discardInterrupted(root); out.println("Recognized interrupted jobs discarded; sources and completed images retained.") }
             else -> {

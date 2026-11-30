@@ -18,6 +18,14 @@
 - [x] CI unit tests, independent UDF audit and extracted native launcher checks on each desktop platform.
 - [ ] Physical Android/SD-card acceptance and interactive macOS/Linux desktop acceptance.
 
+## 0.3 — version-neutral NCAA NEXT and prepared folders
+
+- [x] Remove fixed release/hash restrictions from user-facing NCAA creation.
+- [x] Read installer payloads and supported cleanup declarations directly from ZIP.
+- [x] Build prepared game folders on Android, Windows, macOS, Linux and CLI.
+- [x] Preserve source files, empty folders, output verification and cancellation.
+- [ ] Additional archive-layout adapters as official installer formats evolve.
+
 ## Later
 
 - [ ] Saved edit projects and comparison/export of change manifests.
@@ -26,4 +34,4 @@
 - [ ] Preserve or explicitly reconstruct additional mastering metadata and layer layouts.
 - [ ] Broader ISO naming/layout coverage based on real fixtures.
 - [ ] Desktop code signing/notarization and broader platform/device testing.
-- [ ] Additional versioned creation profiles with independent metadata updates.
+- [ ] Additional declarative installer formats with previewable file-change plans.

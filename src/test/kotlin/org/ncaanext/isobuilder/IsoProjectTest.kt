@@ -33,6 +33,63 @@ class IsoProjectTest {
             assertEquals("replacement", NextIso9660.stream(stream.channel, image.files.getValue("SLUS_212.14")).readBytes().toString(Charsets.UTF_8))
         }
     }
+    @Test fun preparedFolderBuildsWithoutAnInputIsoAndPreservesEmptyFoldersAndSource() = fixture { root, iso ->
+        val folder = IsoProject.open(iso).extract(listOf("SYSTEM.CNF", "SLUS_212.14", "DATA"), root, {}, { false })
+        File(folder, "EMPTY").mkdir()
+        val replacement = File(folder, "DATA/OLD.DAT").apply { writeText("prepared replacement") }
+        val before = sha(replacement.readBytes())
+        val project = IsoProject.fromFolder(folder)
+        val output = project.rebuild(root, "PREPARED", {}, { false })
+        FileInputStream(output).use { stream ->
+            val image = NextIso9660.inspect(stream.channel)
+            assertEquals("PREPARED", image.label); assertTrue("EMPTY" in image.directories)
+            assertTrue(NextUdfBridge.matchesIso(stream.channel))
+            assertEquals("prepared replacement", NextIso9660.stream(stream.channel, image.files.getValue("DATA/OLD.DAT")).readBytes().toString(Charsets.UTF_8))
+        }
+        assertEquals(before, sha(replacement.readBytes()))
+        assertThrows(IllegalArgumentException::class.java) { project.rebuild(folder, "PREPARED", {}, { false }) }
+        val bytes = ByteArrayOutputStream()
+        assertEquals(0, cli(arrayOf("create", "--folder", folder.path, "--output", root.path), PrintStream(bytes), PrintStream(ByteArrayOutputStream())))
+        assertTrue(File(bytes.toString().trim()).isFile)
+    }
+    @Test fun folderWithoutBootExecutableAndCancelledFolderBuildCannotExposeAnIso() = fixture { root, _ ->
+        val folder = File(root, "prepared").apply { mkdir() }
+        File(folder, "SYSTEM.CNF").writeText("BOOT2 = cdrom0:\\SLUS_212.14;1")
+        assertThrows(IllegalArgumentException::class.java) { IsoProject.fromFolder(folder).rebuild(root, "TEST", {}, { false }) }
+        File(folder, "SLUS_212.14").writeText("fixture")
+        var cancel = false
+        assertThrows(InterruptedIOException::class.java) { IsoProject.fromFolder(folder).rebuild(root, "TEST", { if (it.phase == "Writing ISO") cancel = true }, { cancel }) }
+        assertTrue(root.walkTopDown().none { it.name.endsWith(".partial") })
+    }
+    @Test fun installerAcceptsDifferentReleaseNamesPayloadsAndCleanupWithoutPinnedHashes() = fixture { root, iso ->
+        for (version in listOf("v12", "v99.9")) {
+            val archive = File(root, "$version.zip")
+            java.util.zip.ZipOutputStream(archive.outputStream()).use { zip ->
+                mapOf("mod/SLUS_212.14" to "elf $version", "mod/DATA/NEW.DAT" to "new $version", "mod/install.bat" to "@ECHO OFF\r\ndel DATA\\OLD.DAT\r\nrmdir /S /Q EMPTY\r\n").forEach { (path, text) ->
+                    zip.putNextEntry(java.util.zip.ZipEntry("release-$version/$path")); zip.write(text.toByteArray()); zip.closeEntry()
+                }
+            }
+            val output = com.armsx2.next.NextInstaller.build(iso, archive, root, {}, { false })
+            FileInputStream(output).use { stream ->
+                val image = NextIso9660.inspect(stream.channel)
+                assertEquals(setOf("SYSTEM.CNF", "SLUS_212.14", "DATA/NEW.DAT"), image.files.keys)
+                assertFalse("EMPTY" in image.directories); assertTrue(NextUdfBridge.matchesIso(stream.channel))
+                assertEquals("elf $version", NextIso9660.stream(stream.channel, image.files.getValue("SLUS_212.14")).readBytes().toString(Charsets.UTF_8))
+            }
+        }
+    }
+    @Test fun installerRejectsUnsafeOrUnsupportedCleanupBeforeCreatingOutput() = fixture { root, iso ->
+        for (instruction in listOf("del ../SENTINEL", "if exist DATA del DATA/OLD.DAT", "del DATA/OLD.DAT EXTRA")) {
+            val archive = File(root, "bad.zip")
+            java.util.zip.ZipOutputStream(archive.outputStream()).use { zip ->
+                mapOf("mod/SLUS_212.14" to "elf", "mod/install.bat" to instruction).forEach { (path, text) ->
+                    zip.putNextEntry(java.util.zip.ZipEntry(path)); zip.write(text.toByteArray()); zip.closeEntry()
+                }
+            }
+            assertThrows(IllegalArgumentException::class.java) { com.armsx2.next.NextInstaller.build(iso, archive, root, {}, { false }) }
+            assertFalse(root.listFiles()!!.any { it.name.startsWith("PS2-ISO-build-") })
+        }
+    }
     @Test fun unsafePathsAndExistingEntriesAreRejectedBeforeChangingPlan() = fixture { root, iso ->
         val p = IsoProject.open(iso); val file = File(root, "x").apply { writeText("x") }
         for (path in listOf("../X", "/X", "C:/X", "A//X")) assertThrows(IllegalArgumentException::class.java) { p.add(file, path) }

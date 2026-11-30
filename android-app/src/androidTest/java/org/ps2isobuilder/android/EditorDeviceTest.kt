@@ -49,6 +49,25 @@ class EditorDeviceTest {
             assertEquals(originalHash, sha(original)); assertEquals("preserve", sentinel.readText())
         } finally { instrumentation.runOnMainSync { screen.finish() }; Jobs.project = null; root.deleteRecursively() }
     }
+    @Test fun folderServiceCreatesVerifiedIsoWithoutSourceImage() {
+        val screen = activity(); val root = File(context.cacheDir, "folder-${UUID.randomUUID()}").apply { mkdir() }
+        try {
+            val folder = File(root, "prepared").apply { mkdir() }
+            File(folder, "SYSTEM.CNF").writeText("BOOT2 = cdrom0:\\SLUS_212.14;1\r\n")
+            File(folder, "SLUS_212.14").writeText("prepared ELF fixture")
+            File(folder, "EMPTY").mkdir()
+            val before = sha(File(folder, "SLUS_212.14"))
+            Jobs.start(context, "folder") { putExtra("folder", folder.path) }; await()
+            assertTrue(Jobs.project!!.fromFolder)
+            Jobs.start(context, "save") { putExtra("output", root.path); putExtra("label", "FOLDER_TEST") }; await()
+            FileInputStream(File(Jobs.result!!)).use { input ->
+                val image = NextIso9660.inspect(input.channel)
+                assertEquals(setOf("SYSTEM.CNF", "SLUS_212.14"), image.files.keys)
+                assertTrue("EMPTY" in image.directories); assertTrue(NextUdfBridge.matchesIso(input.channel))
+            }
+            assertEquals(before, sha(File(folder, "SLUS_212.14")))
+        } finally { instrumentation.runOnMainSync { screen.finish() }; Jobs.project = null; root.deleteRecursively() }
+    }
     @Test fun bundledRecipeMatchesPinnedRelease() {
         val data = requireNotNull(javaClass.getResourceAsStream("/next-iso-v17.1.tsv")).use { it.readBytes() }
         val recipe = NextIsoRecipe.read(data); assertEquals(82, recipe.outputs.size); assertEquals(19, recipe.overlay.size)

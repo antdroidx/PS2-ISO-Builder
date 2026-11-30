@@ -94,3 +94,36 @@ space; original/installer inputs and host originals were retained. Downloaded CI
 APK installed as an update with the same signer and retained file access. APK SHA
 78d23b26b1a7f095ef6ac360cdaf2081cb3a29c4961593e949abdac2838d73dd.
 No physical Android, SD-card, or interactive Mac/Linux test is claimed.
+
+
+## 2026-11-29 — 0.3.0 version-neutral NCAA NEXT / folder creation
+
+User requested unrestricted NCAA release selection and creating a disc from an
+already prepared folder. Both Android and desktop now expose Create from folder;
+CLI has `create --folder ... --output ...`. IsoProject supports direct folder
+sources, empty directories and the same hash/write/UDF verification/cancellation
+path without a temporary source ISO or a large extracted-data copy. Output inside
+the prepared source tree is rejected; inputs are retained.
+
+NCAA runtime entrypoints now use NextInstaller instead of the pinned v17.1 recipe.
+The adapter detects a single mod/ payload and reads simple del/erase/rd/rmdir
+cleanup declarations in mod/install.bat, after applying overlays. No scripts or
+helper executables run. Unsupported archive layouts/conditional cleanup direct
+the user to the prepared-folder route. Releases have no number/hash whitelist;
+this is not an arbitrary batch interpreter or an authenticity check. ZIP contents
+stream directly for hashing/writing, removing the old mod staging requirement.
+The original pinned builder/manifest remain as regression fixtures only.
+
+Local Gradle tests: 26 passed, 2 optional skipped, no failures. Release/debug and
+device-test APKs built. API36 x86_64 AVD instrumentation: three tests passed,
+optional full-disc test skipped (runner says OK (4 tests)); the new folder service
+case was also run alone and passed. The full 3.817GB v17.1 adapter output has the
+same 82 payload hashes and file locations as the previously working creator.
+Independent pycdlib audit confirms all UDF/ISO payloads agree. Metadata label and
+author now identify the generic builder, so whole-image SHA differs by design.
+No physical-device or new game boot acceptance is claimed.
+
+Signed Android release UI: selected a prepared synthetic game folder through the
+file browser, reviewed its files and saved a new ISO. Completion path was pulled
+and independently checked with pycdlib: both ISO/UDF files match. This UI test uses
+a synthetic executable fixture and does not constitute a game boot test.

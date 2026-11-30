@@ -13,7 +13,6 @@ import android.text.TextWatcher
 import android.view.*
 import android.widget.*
 import com.armsx2.next.NextIsoBuilder
-import com.armsx2.next.NextIsoRecipe
 import org.ncaanext.isobuilder.IsoProject
 import java.io.File
 
@@ -83,7 +82,7 @@ class MainActivity : Activity() {
             })
         })
         permission = button("Grant file access — internal storage / SD") { requestAccess() }; body.addView(permission)
-        body.addView(row(button("ISO editor") { editor.visibility = View.VISIBLE; ncaa.visibility = View.GONE }, button("NCAA NEXT 27") { editor.visibility = View.GONE; ncaa.visibility = View.VISIBLE }))
+        body.addView(row(button("ISO editor") { editor.visibility = View.VISIBLE; ncaa.visibility = View.GONE }, button("NCAA NEXT") { editor.visibility = View.GONE; ncaa.visibility = View.VISIBLE }))
         editor = editorPage(); ncaa = ncaaPage().apply { visibility = View.GONE }
         body.addView(editor, LinearLayout.LayoutParams(-1, 0, 1f)); body.addView(ncaa, LinearLayout.LayoutParams(-1, 0, 1f))
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }; body.addView(progress)
@@ -99,6 +98,10 @@ class MainActivity : Activity() {
         addView(button("Open ISO") {
             fun open() { pick(false, setOf("iso")) { file -> Jobs.start(this@MainActivity, "open") { putExtra("iso", file.absolutePath) } } }
             if (Jobs.project?.dirty == true) confirm("Discard the current in-memory edit plan? The source ISO is unchanged.") { open() } else open()
+        })
+        addView(button("Create from folder") {
+            fun openFolder() { pick(true, writable = false) { folder -> Jobs.start(this@MainActivity, "folder") { putExtra("folder", folder.absolutePath) } } }
+            if (Jobs.project?.dirty == true) confirm("Discard the current in-memory edit plan? Source files are unchanged.") { openFolder() } else openFolder()
         })
         search = EditText(this@MainActivity).apply { hint = "Filter ISO paths"; textSize = 15f; setSingleLine() }
         search.addTextChangedListener(object : TextWatcher { override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}; override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { refresh() }; override fun afterTextChanged(s: Editable?) {} }); addView(search)
@@ -119,12 +122,12 @@ class MainActivity : Activity() {
         }, button("Recover…") { recover() }))
     }
     private fun ncaaPage() = column().apply {
-        addView(text("Create NEXT 27 v17.1", 21f)); addView(text("Select your original NCAA Football 06 USA ISO and the official v17.1 installer ZIP. Allow about 6.5 GiB free. No BIOS required."))
+        addView(text("Create NCAA NEXT", 21f)); addView(text("Select your original NCAA Football 06 USA ISO and an official installer ZIP. Release number is unrestricted; the installer must use the mod/ layout and cleanup instructions. For other layouts, use Create from folder. Space required depends on the release. No BIOS required."))
         val original = text(originalFile?.path ?: "Original ISO: not selected", 13f); addView(original)
         addView(button("Choose original ISO") { pick(false, setOf("iso")) { originalFile = it; original.text = it.path } })
         val installer = text(installerFile?.path ?: "Installer ZIP: not selected", 13f); addView(installer)
         addView(button("Choose installer ZIP") { pick(false, setOf("zip")) { installerFile = it; installer.text = it.path } })
-        addView(button("Official installer download") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(NextIsoRecipe.DOWNLOAD_URL))) })
+        addView(button("Official installer download") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.armsx2.next.NextInstaller.DOWNLOAD_URL))) })
         val output = text(outputFolder?.path ?: "Output folder: not selected", 13f); addView(output)
         addView(button("Choose output folder") { pick(true) { outputFolder = it; output.text = it.path } })
         addView(button("Create NCAA NEXT ISO") {

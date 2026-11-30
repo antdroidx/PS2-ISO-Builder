@@ -2,7 +2,6 @@
 package org.ncaanext.isobuilder
 
 import com.armsx2.next.NextIsoBuilder
-import com.armsx2.next.NextIsoRecipe
 import java.awt.*
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
@@ -39,7 +38,7 @@ class BuilderWindow : JFrame("PS2 ISO Builder — $VERSION") {
             add(JLabel("PS2 ISO Builder").apply { font = font.deriveFont(Font.BOLD, 25f) }, BorderLayout.NORTH)
             add(JLabel("Browse • extract • add • remove • replace • rebuild"), BorderLayout.SOUTH)
         }, BorderLayout.NORTH)
-        val tabs = JTabbedPane(); tabs.addTab("Edit an existing ISO", editor()); tabs.addTab("Create NCAA NEXT 27", ncaa())
+        val tabs = JTabbedPane(); tabs.addTab("ISO editor / folder builder", editor()); tabs.addTab("Create NCAA NEXT", ncaa())
         root.add(tabs, BorderLayout.CENTER)
         root.add(JPanel(BorderLayout(8, 8)).apply {
             add(status, BorderLayout.NORTH)
@@ -65,6 +64,11 @@ class BuilderWindow : JFrame("PS2 ISO Builder — $VERSION") {
                     runJob("Reading ISO", { _, _ -> IsoProject.open(file) }) { loaded -> displayProject(loaded) }
                 }
             }, BorderLayout.WEST)
+            add(button("Create from folder�") {
+                if (canDiscard()) choose(true, "Choose prepared game folder containing SYSTEM.CNF")?.let { folder ->
+                    runJob("Reading prepared game folder", { _, _ -> IsoProject.fromFolder(folder) }) { loaded -> displayProject(loaded) }
+                }
+            }, BorderLayout.SOUTH)
             add(search.apply { toolTipText = "Filter paths" }, BorderLayout.CENTER)
             add(JLabel("Filter paths"), BorderLayout.EAST)
         }, BorderLayout.NORTH)
@@ -127,10 +131,10 @@ class BuilderWindow : JFrame("PS2 ISO Builder — $VERSION") {
             }); fields.add(Box.createVerticalStrut(12))
         }
         field("Original NCAA Football 06 USA ISO", original, false, "iso")
-        field("Official 1-NEXT27-V17.1-ISO-INSTALLER.zip", installer, false, "zip")
-        field("Output folder (allow about 6.5 GiB free)", output, true)
+        field("Official NCAA NEXT installer ZIP", installer, false, "zip")
+        field("Output folder (space required depends on selected release)", output, true)
         fields.add(JPanel(FlowLayout(FlowLayout.LEFT)).apply {
-            add(button("Official installer download") { Desktop.getDesktop().browse(URI(NextIsoRecipe.DOWNLOAD_URL)) })
+            add(button("Official installer download") { Desktop.getDesktop().browse(URI(com.armsx2.next.NextInstaller.DOWNLOAD_URL)) })
             add(button("Create NCAA NEXT ISO") {
                 val source = File(original.text.trim()); val zip = File(installer.text.trim()); val folder = File(output.text.trim())
                 runJob("Creating NCAA NEXT", { p, c -> createNcaa(source, zip, folder, p, c) }) { result -> revealResult("NCAA NEXT ISO verified", result) }

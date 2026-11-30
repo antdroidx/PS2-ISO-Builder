@@ -110,3 +110,27 @@ bundle build number. Packaging now uses a positive internal Mac build counter
 passed after correction. An earlier source-set provider configuration error was
 also corrected before the successful release build. Failed/cancelled runs are not
 counted as successful validation. See the release's checksums for every asset.
+
+
+## 0.3.0 — local validation (2026-11-29)
+
+- Host: 26 tests passed, 2 opt-in tests skipped; zero failures/errors.
+- Added folder build/CLI round trip with edited payloads and empty directories,
+  source preservation, output-inside-source rejection, missing boot executable,
+  cancellation cleanup, two differently named/versioned installer payloads, and
+  rejection of unsafe/conditional cleanup declarations.
+- Android release/debug/instrumentation APKs built successfully. API36 x86_64
+  emulator instrumentation: 3 passed + 1 optional full-disc skip. Folder-service
+  test also passed separately. No physical Android or SD-card acceptance.
+- Full original + v17.1 installer through the new version-neutral path: 82 files,
+  3,817,193,472-byte ISO; zero added/removed/changed/relocated payloads versus the
+  known working creator fixture. Independent pycdlib read/hashed both namespaces:
+  82 ISO files, 82 UDF files, all payloads match. Labels/authorship are generic now.
+- Compatibility is based on supported installer structure, not version number.
+  Arbitrary future installer scripts/layouts are not claimed; prepared folders
+  provide the version-independent path. No new physical/gameplay test performed.
+
+Signed Android release UI: selected a prepared synthetic game folder through the
+file browser, reviewed its files and saved a new ISO. Completion path was pulled
+and independently checked with pycdlib: both ISO/UDF files match. This UI test uses
+a synthetic executable fixture and does not constitute a game boot test.

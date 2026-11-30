@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import com.armsx2.next.NextIsoBuilder
-import com.armsx2.next.NextIsoRecipe
 import org.ncaanext.isobuilder.IsoProject
 import java.io.File
 import java.io.FileInputStream
@@ -70,18 +69,18 @@ class BuildService : Service() {
                 val project = Jobs.project
                 val output: File? = when (intent.action) {
                     "open" -> { Jobs.project = IsoProject.open(path("iso")); getSharedPreferences("builder", 0).edit().putString("lastIso", path("iso").absolutePath).apply(); null }
+                    "folder" -> { Jobs.project = IsoProject.fromFolder(path("folder")); null }
                     "save" -> requireNotNull(project).rebuild(path("output"), requireNotNull(intent.getStringExtra("label")), ::update, cancellation::get)
                     "extract" -> requireNotNull(project).extract(requireNotNull(intent.getStringArrayListExtra("paths")), path("output"), ::update, cancellation::get)
                     "add-folder" -> { requireNotNull(project).addFolder(path("folder"), requireNotNull(intent.getStringExtra("destination"))); null }
                     "ncaa" -> {
-                        val recipe = NextIsoRecipe.read(requireNotNull(javaClass.getResourceAsStream("/next-iso-v17.1.tsv")).use { it.readBytes() })
-                        FileInputStream(path("original")).use { input -> NextIsoBuilder(recipe).build(input.channel, { path("installer").inputStream() }, path("output"), ::update, cancellation::get) }
+                        com.armsx2.next.NextInstaller.build(path("original"), path("installer"), path("output"), ::update, cancellation::get)
                     }
                     "recover" -> { IsoProject.recover(path("output")); NextIsoBuilder.discardInterrupted(path("output")); null }
                     else -> error("Unknown operation")
                 }
                 Jobs.result = output?.absolutePath
-                Jobs.status = when (intent.action) { "open" -> "Opened ${Jobs.project?.original?.name}"; "recover" -> "Interrupted jobs discarded; sources and completed ISOs retained."; "add-folder" -> "Folder added to edit plan."; else -> "Complete\n${output?.absolutePath.orEmpty()}" }
+                Jobs.status = when (intent.action) { "open", "folder" -> "Opened ${Jobs.project?.original?.name}"; "recover" -> "Interrupted jobs discarded; sources and completed ISOs retained."; "add-folder" -> "Folder added to edit plan."; else -> "Complete\n${output?.absolutePath.orEmpty()}" }
                 Jobs.progress = 100
             } catch (e: java.io.InterruptedIOException) { Jobs.status = "Cancelled. Source files are unchanged."; Jobs.progress = 0 }
             catch (e: Exception) { Jobs.error = e.message ?: e.javaClass.simpleName; Jobs.status = "Operation failed\n${Jobs.error}"; Jobs.progress = 0 }

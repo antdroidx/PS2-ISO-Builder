@@ -5,8 +5,9 @@ Open an existing ISO, extract files for editing, add files/folders, remove or
 replace entries, rename paths, then save a **new** ISO. The original image stays
 unchanged. No emulator or PS2 BIOS is needed.
 
-The optional **Create NCAA NEXT 27** profile creates NEXT 27 v17.1 from your
-original USA NCAA Football 06 ISO and the official installer ZIP.
+Choose **Create from folder** to build a ready-to-go game folder without an input ISO.
+The **Create NCAA NEXT** workflow accepts installer releases by their contents,
+without pinning a release number or requiring one exact archive hash.
 
 ## Downloads
 
@@ -14,12 +15,12 @@ Download platform packages from [Releases](https://github.com/antdroidx/PS2-ISO-
 
 | Platform | Package | Launch |
 |---|---|---|
-| Android 8+ | `PS2-ISO-Builder-0.2.0-Android.apk` | Install the independent `org.ps2isobuilder.android` app. |
+| Android 8+ | `PS2-ISO-Builder-0.3.0-Android.apk` | Install the independent `org.ps2isobuilder.android` app. |
 | Windows x64 | `windows-x64.zip` | Extract the entire folder; run `PS2-ISO-Builder.exe`. |
 | Linux x64 | `linux-x64.tar.gz` | Extract; run `./ps2-iso-builder` from its top folder. |
 | macOS 11+ Apple Silicon | `macos-arm64.tar.gz` | Extract; open the bundled `.app`. |
 | macOS 11+ Intel | `macos-x64.tar.gz` | Extract; open the bundled `.app`. |
-| Java 21+ | Executable `.jar` | `java -jar PS2-ISO-Builder-0.2.0.jar` |
+| Java 21+ | Executable `.jar` | `java -jar PS2-ISO-Builder-0.3.0.jar` |
 
 Desktop packages include their own Java runtime. Keep each package's application
 and runtime files together. macOS packages are not notarized; approval is controlled
@@ -80,30 +81,52 @@ selected files; it does not extract the entire source first. Cancellation remove
 the unfinished output image. **Recover interrupted build** discards only marked,
 incomplete tool-owned output; completed ISOs and source files are retained.
 
-## NCAA NEXT profile
+## Create from a prepared folder
 
-Choose the original NCAA Football 06 USA ISO, the official
-`1-NEXT27-V17.1-ISO-INSTALLER.zip`, and an output folder with about 6.5 GiB free.
-The tool validates pinned original-game and installer metadata, stages only the
-required mod files, creates an ISO9660/UDF bridge, and checks every output file.
-Use the profile's download button to obtain the official installer yourself.
+Choose **Create from folder** in the ISO editor, then select the game folder whose
+root contains `SYSTEM.CNF` and its `BOOT2` executable. Review the file list, optionally
+edit the plan, then choose **Save rebuilt ISO**. This works for any prepared NCAA
+NEXT version or another supported PS2 DVD game layout. No original ISO or installer
+is needed. Choose an output folder outside the source tree. Files stream directly
+from the selected folder; empty directories are preserved. The original folder is
+never changed and the new ISO receives the same full payload/UDF verification.
+
+## NCAA NEXT creation
+
+Choose an NCAA Football 06 USA ISO, the official installer ZIP for your desired
+release, and an output folder. There is no v17.1 version/hash restriction. The
+current archive adapter detects a single `mod/SLUS_212.14` payload and reads the
+`mod/install.bat` file's simple `del`/`erase` and `rd`/`rmdir` cleanup declarations.
+It overlays the archive's actual files and applies cleanup after replacement, as
+the official installer does. Scripts/programs are never executed. Conditional or
+unsupported cleanup paths are rejected with guidance to use a prepared game folder.
+Archives using other layouts also use the prepared-folder route; this does not
+promise automatic interpretation of arbitrary future installer scripts.
+
+The ZIP is read directly during hashing/writing, avoiding a second large mod-file
+staging copy. Allow room for the resulting ISO plus about 512 MiB safety margin.
+Input/output hashes verify copying integrity; they do not authenticate a ZIP as an
+official release. Obtain installers from the official download link yourself.
 The installer, game, BIOS and textures are not bundled or downloaded automatically.
+The old pinned v17.1 recipe remains only as a historical engine regression fixture;
+Android/desktop/CLI NCAA creation all use the version-neutral adapter.
 
-This uses the creator that shipped in NCAA NEXT Android 0.3.2. The Android user
-reported successful boot after that UDF correction; this is user-reported
-validation, not physical-device testing performed by this project's agent.
+The shared ISO9660/UDF writer derives from NCAA NEXT Android 0.3.2, whose UDF fix
+the user reported booting successfully. This is user-reported validation, not
+physical-device testing performed by this project's agent.
 
 ## Command line
 
 In the portable folder use `PS2-ISO-Builder-CLI.bat`. With Java 21+ use:
 
 ```text
-java -jar PS2-ISO-Builder-0.2.0.jar --help
-java -jar PS2-ISO-Builder-0.2.0.jar list --iso game.iso
-java -jar PS2-ISO-Builder-0.2.0.jar extract --iso game.iso --path DATA --output work
-java -jar PS2-ISO-Builder-0.2.0.jar edit --iso game.iso --output output --replace DATA/FILE.DAT=edited.dat --add EXTRA/NOTE.TXT=note.txt --remove DATA/UNUSED.DAT
-java -jar PS2-ISO-Builder-0.2.0.jar ncaa --original original.iso --installer official.zip --output output
-java -jar PS2-ISO-Builder-0.2.0.jar recover --output output
+java -jar PS2-ISO-Builder-0.3.0.jar --help
+java -jar PS2-ISO-Builder-0.3.0.jar list --iso game.iso
+java -jar PS2-ISO-Builder-0.3.0.jar extract --iso game.iso --path DATA --output work
+java -jar PS2-ISO-Builder-0.3.0.jar edit --iso game.iso --output output --replace DATA/FILE.DAT=edited.dat --add EXTRA/NOTE.TXT=note.txt --remove DATA/UNUSED.DAT
+java -jar PS2-ISO-Builder-0.3.0.jar create --folder prepared-game --output output --label PS2_DISC
+java -jar PS2-ISO-Builder-0.3.0.jar ncaa --original original.iso --installer official.zip --output output
+java -jar PS2-ISO-Builder-0.3.0.jar recover --output output
 ```
 
 Quote arguments containing spaces. Output folders must already exist. Editing
