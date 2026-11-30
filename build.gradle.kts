@@ -6,7 +6,7 @@ plugins {
     application
 }
 group = "org.ncaanext"
-version = "0.3.1"
+version = "0.4.0"
 repositories { mavenCentral() }
 kotlin { jvmToolchain(21) }
 application { mainClass.set("org.ncaanext.isobuilder.MainKt") }
@@ -72,6 +72,8 @@ tasks.register<Zip>("portableZip") {
     into("PS2-ISO-Builder") {
         from("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "TEST_RESULTS.md", "PROVENANCE.md", "ROADMAP.md", "DEVELOPMENT_LOG.md", "scripts/PS2-ISO-Builder-CLI.bat")
         from("LICENSES") { into("LICENSES") }
+        from("docs") { into("docs") }
+        from("examples") { into("examples") }
     }
     doFirst { check(System.getProperty("os.name").startsWith("Windows")) { "This ZIP task packages Windows. Use fatJar on other systems." } }
 }
@@ -87,6 +89,8 @@ tasks.register<Tar>("portableTar") {
         from(layout.buildDirectory.dir("portable"))
         from("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "TEST_RESULTS.md", "PROVENANCE.md", "ROADMAP.md", "DEVELOPMENT_LOG.md")
         from("LICENSES") { into("LICENSES") }
+        from("docs") { into("docs") }
+        from("examples") { into("examples") }
         from("scripts/ps2-iso-builder")
     }
     eachFile { permissions { unix(if (file.canExecute() || name == "ps2-iso-builder") "rwxr-xr-x" else "rw-r--r--") } }

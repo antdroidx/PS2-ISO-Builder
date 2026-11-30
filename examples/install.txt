@@ -1,0 +1,23 @@
+[patch]
+format=1
+name=NCAA NEXT
+version=YOUR_RELEASE
+
+# ISO path = path inside this ZIP, relative to install.txt.
+[replace]
+SLUS_212.14=files/SLUS_212.14
+DATA/UNIFORM.DAT=files/UNIFORM.DAT
+
+[add]
+DATA/NEWFILE.DAT=files/NEWFILE.DAT
+
+# A trailing slash removes a folder and all files inside it.
+[remove]
+DATA/OLD.DAT
+ONLINE/
+
+# Optional integrity sections: add actual SHA-256 values, not placeholders.
+# [source-sha256]
+# SLUS_212.14=<64 hexadecimal characters for the base game's executable>
+# [payload-sha256]
+# files/SLUS_212.14=<64 hexadecimal characters for the patched executable>

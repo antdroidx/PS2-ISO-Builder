@@ -121,7 +121,7 @@ class BuilderWindow : JFrame("PS2 ISO Builder — $VERSION") {
     private fun ncaa(): JPanel = JPanel(BorderLayout(12, 12)).apply {
         border = BorderFactory.createEmptyBorder(18, 18, 18, 18)
         val fields = JPanel().apply { layout = BoxLayout(this, BoxLayout.Y_AXIS) }
-        fields.add(JLabel("NCAA NEXT - original ISO + official installer ZIP"))
+        fields.add(JLabel("NCAA NEXT - original ISO + patch ZIP or legacy installer"))
         fields.add(Box.createVerticalStrut(15))
         fun field(title: String, value: JTextField, directory: Boolean, extension: String? = null) {
             fields.add(JPanel(BorderLayout(8, 5)).apply {
@@ -131,13 +131,18 @@ class BuilderWindow : JFrame("PS2 ISO Builder — $VERSION") {
             }); fields.add(Box.createVerticalStrut(12))
         }
         field("Original NCAA Football 06 USA ISO", original, false, "iso")
-        field("Official NCAA NEXT installer ZIP", installer, false, "zip")
+        field("Patch ZIP (install.txt) or official installer ZIP", installer, false, "zip")
         field("Output folder (space required depends on selected release)", output, true)
         fields.add(JPanel(FlowLayout(FlowLayout.LEFT)).apply {
             add(button("Official installer download") { Desktop.getDesktop().browse(URI(com.armsx2.next.NextInstaller.DOWNLOAD_URL)) })
             add(button("Create NCAA NEXT ISO") {
                 val source = File(original.text.trim()); val zip = File(installer.text.trim()); val folder = File(output.text.trim())
-                runJob("Creating NCAA NEXT", { p, c -> createNcaa(source, zip, folder, p, c) }) { result -> revealResult("NCAA NEXT ISO verified", result) }
+                runJob("Reading patch plan", { p, c -> com.armsx2.next.NextInstaller.review(source, zip, p, c) }) { review ->
+                    val text = JTextArea(review.text, 24, 85).apply { isEditable = false; caretPosition = 0 }
+                    if (JOptionPane.showConfirmDialog(this@BuilderWindow, JScrollPane(text), "Review patch changes", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+                        runJob("Creating NCAA NEXT", { p, c -> com.armsx2.next.NextInstaller.build(source, zip, folder, p, c, review.token) }) { result -> revealResult("NCAA NEXT ISO verified", result) }
+                    }
+                }
             })
         })
         fields.add(JLabel("No BIOS required. Originals, saves and existing patched images are left in place."))

@@ -161,3 +161,36 @@ Corrected heading to generic NCAA NEXT. No ISO engine or installer behavior chan
 Verified the rebuilt 0.3.1 JAR and the JAR inside the downloaded Windows CI ZIP:
 the generic NCAA heading is present and the old v17.1 heading is absent.
 This correction does not change the ISO engine or installer interpretation.
+
+
+## 0.4.0 - declarative patch-only ZIPs (2026-11-29)
+
+Implemented UTF-8 install.txt format 1: explicit replace/add/remove operations,
+optional source-file and payload SHA-256 checks, descriptive patch name/version.
+No ImgBurn or script execution is required. Manifest paths, duplicate/overlapping
+targets, missing payloads, wrong operation types, unsupported formats and broken
+BOOT2 layouts are rejected. Legacy mod/install.bat packages remain supported.
+Android, Swing and CLI share the same parser and plan. UI flows show every actual
+change before building and bind approval to source/archive identity and plan/ZIP
+metadata; edits require re-review. CLI supports review and optional --approval.
+ZIPs stream directly; source hashes run before modifications, payload hashes are
+enforced before writing any output, and all output data is read back for hashing.
+The publisher guide/example are included in desktop packages and Android About.
+
+Local validation: 37 host tests passed, 2 optional tests skipped, zero failures.
+Release/debug/test APKs built; API36 x86_64 emulator instrumentation: 4 passed,
+1 opt-in full-disc test skipped (runner reports OK (5 tests)). New Android test
+covers manifest review, approved build, all three operation types and unchanged
+source bytes. Full local fixture packages only the 19 v17.1 mod payloads plus
+install.txt with 31 removal directives and optional hashes, with no ImgBurn or
+scripts. Its 352 expanded changes exactly match the legacy installer plan.
+The resulting 3,817,193,472-byte image preserves all 82 reference payload hashes
+and LBAs (zero added/removed/changed/relocated files). Independent pycdlib confirms
+all 82 UDF/ISO payloads agree. Patch fixture/game data stays in ignored artifacts;
+no game payloads, ISOs, BIOS or private signing key are committed or uploaded.
+This verifies creation, not game boot. No physical-device or SD-card test claimed.
+
+Signed release Android UI validation also passed: selected the synthetic source
+and patch ZIP, displayed all three operations, cancelled review, reopened review,
+approved the plan and produced an ISO. Independent pycdlib verified its 3 ISO/UDF
+payloads; the source ISO hash still matches the host fixture. No gameplay claimed.

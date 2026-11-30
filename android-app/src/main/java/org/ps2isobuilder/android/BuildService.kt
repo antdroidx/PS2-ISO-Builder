@@ -13,6 +13,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 object Jobs {
+    @Volatile var review: com.armsx2.next.NextInstaller.Review? = null
+    @Volatile var reviewOriginal: String? = null
+    @Volatile var reviewInstaller: String? = null
+    @Volatile var reviewOutput: String? = null
     @Volatile var project: IsoProject? = null
     @Volatile var busy = false
     @Volatile var status = "Open a PS2 DVD ISO. Changes stay in memory until you save a rebuilt copy."
@@ -23,7 +27,7 @@ object Jobs {
     var cancel = AtomicBoolean(false)
     @Synchronized fun start(context: Context, action: String, extras: Intent.() -> Unit = {}) {
         check(!busy) { "Finish or cancel the current operation first." }
-        busy = true; status = "Starting…"; progress = -1; result = null; error = null
+        review = null; busy = true; status = "Starting…"; progress = -1; result = null; error = null
         cancel = AtomicBoolean(false); request = UUID.randomUUID().toString()
         try { context.startForegroundService(Intent(context, BuildService::class.java).setAction(action).putExtra("request", request).apply(extras)) }
         catch (e: Exception) { busy = false; request = null; throw e }
@@ -73,14 +77,20 @@ class BuildService : Service() {
                     "save" -> requireNotNull(project).rebuild(path("output"), requireNotNull(intent.getStringExtra("label")), ::update, cancellation::get)
                     "extract" -> requireNotNull(project).extract(requireNotNull(intent.getStringArrayListExtra("paths")), path("output"), ::update, cancellation::get)
                     "add-folder" -> { requireNotNull(project).addFolder(path("folder"), requireNotNull(intent.getStringExtra("destination"))); null }
+                    "review" -> {
+                        Jobs.review = null
+                        val review = com.armsx2.next.NextInstaller.review(path("original"), path("installer"), ::update, cancellation::get)
+                        Jobs.reviewOriginal = path("original").path; Jobs.reviewInstaller = path("installer").path; Jobs.reviewOutput = path("output").path
+                        Jobs.review = review; null
+                    }
                     "ncaa" -> {
-                        com.armsx2.next.NextInstaller.build(path("original"), path("installer"), path("output"), ::update, cancellation::get)
+                        com.armsx2.next.NextInstaller.build(path("original"), path("installer"), path("output"), ::update, cancellation::get, intent.getStringExtra("approval"))
                     }
                     "recover" -> { IsoProject.recover(path("output")); NextIsoBuilder.discardInterrupted(path("output")); null }
                     else -> error("Unknown operation")
                 }
                 Jobs.result = output?.absolutePath
-                Jobs.status = when (intent.action) { "open", "folder" -> "Opened ${Jobs.project?.original?.name}"; "recover" -> "Interrupted jobs discarded; sources and completed ISOs retained."; "add-folder" -> "Folder added to edit plan."; else -> "Complete\n${output?.absolutePath.orEmpty()}" }
+                Jobs.status = when (intent.action) { "open", "folder" -> "Opened ${Jobs.project?.original?.name}"; "recover" -> "Interrupted jobs discarded; sources and completed ISOs retained."; "review" -> "Patch plan ready for review."; "add-folder" -> "Folder added to edit plan."; else -> "Complete\n${output?.absolutePath.orEmpty()}" }
                 Jobs.progress = 100
             } catch (e: java.io.InterruptedIOException) { Jobs.status = "Cancelled. Source files are unchanged."; Jobs.progress = 0 }
             catch (e: Exception) { Jobs.error = e.message ?: e.javaClass.simpleName; Jobs.status = "Operation failed\n${Jobs.error}"; Jobs.progress = 0 }

@@ -24,3 +24,7 @@ As of 0.3, user-facing NCAA creation uses the new version-neutral `NextInstaller
 adapter and `IsoProject` verification/writer path. The pinned `NextIsoBuilder`
 and v17.1 manifest remain regression fixtures, not a runtime release restriction.
 Prepared-folder projects use direct file streams and a fresh zeroed system area.
+
+The 0.4 PatchManifest parser, shared review/approval support and checksum policies
+are new code in this standalone repository. No external installer or authoring
+binary runs. Existing ISO/UDF authoring code is reused without core layout changes.

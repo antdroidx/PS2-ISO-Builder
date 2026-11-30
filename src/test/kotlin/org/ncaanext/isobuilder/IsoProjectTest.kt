@@ -105,6 +105,9 @@ class IsoProjectTest {
         val p = IsoProject.open(iso); p.remove(listOf("SLUS_212.14"))
         assertThrows(IllegalArgumentException::class.java) { p.rebuild(root, "EDITED", {}, { false }) }
         assertFalse(root.listFiles()!!.any { it.name.startsWith("PS2-ISO-build-") })
+        val child = File(root, "child.dat").apply { writeText("child") }
+        p.add(child, "SLUS_212.14/CHILD.DAT")
+        assertThrows(IllegalArgumentException::class.java) { p.rebuild(root, "EDITED", {}, { false }) }
     }
     @Test fun cancelledWritingDoesNotExposePartialAsIso() = fixture { root, iso ->
         var cancel = false

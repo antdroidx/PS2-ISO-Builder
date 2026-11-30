@@ -14,7 +14,7 @@ import java.util.UUID
 /** Edits are a small in-memory plan. Original ISO and replacement files stay in place. */
 class IsoProject private constructor(val original: File, private val image: NextIso9660.Image?) {
     data class Item(val path: String, val size: Long, val originalEntry: NextIso9660.Entry? = null,
-                    val replacement: File? = null, val input: (() -> InputStream)? = null, val change: String = "Original", val directory: Boolean = false)
+                    val replacement: File? = null, val input: (() -> InputStream)? = null, val expectedHash: String? = null, val change: String = "Original", val directory: Boolean = false)
     private val entries = sortedMapOf<String, Item>()
     val fromFolder = image == null
     var label = image?.label.orEmpty().takeIf { it.matches(Regex("[A-Z0-9_]{1,30}")) } ?: "PS2_EDITED"
@@ -101,15 +101,15 @@ class IsoProject private constructor(val original: File, private val image: Next
         require(pending(output).isEmpty()) { "Recover the interrupted editor build first." }
         val total = files.sumOf { it.size }; require(output.usableSpace >= total + 16 * 1024 * 1024 + NextIsoFiles.SPACE_MARGIN) { "Not enough free space for a separate ISO and safety margin." }
         return withSource { source ->
-            // Require a bootable PS2 layout after edits; never silently save BIOS-only images.
-            val cnf = files.singleOrNull { it.path == "SYSTEM.CNF" } ?: error("SYSTEM.CNF is required at the root.")
-            require(cnf.size <= 64 * 1024) { "SYSTEM.CNF is too large." }
-            val boot = open(cnf, source).use { NextIsoFiles.readLimited(it, 64 * 1024).also { bytes -> require(bytes.size.toLong() == cnf.size) { "SYSTEM.CNF size changed." } }.toString(Charsets.US_ASCII) }
-            val elf = Regex("(?im)^\\s*BOOT2\\s*=\\s*cdrom0?:[\\\\/]([^\\r\\n]+)").find(boot)?.groupValues?.get(1)?.trim()?.removeSuffix(";1")?.replace('\\', '/')
-                ?: error("SYSTEM.CNF needs a PS2 BOOT2 entry (PS1/CD images are not supported).")
-            require(files.any { it.path == canonicalPath(elf) }) { "The BOOT2 executable is missing: $elf" }
+            validateBoot()
             val hashes = linkedMapOf<String, String>(); var done = 0L
-            files.forEach { item -> hashes[item.path] = digest(open(item, source), item.size, cancelled) { n -> progress(com.armsx2.next.NextIsoBuilder.Progress("Hashing source files", done + n, total, item.path)) }; done += item.size }
+            files.forEach { item ->
+                hashes[item.path] = digest(open(item, source), item.size, cancelled) { n ->
+                    progress(com.armsx2.next.NextIsoBuilder.Progress("Hashing source files", done + n, total, item.path))
+                }
+                require(item.expectedHash == null || hashes[item.path] == item.expectedHash) { "Patch payload SHA-256 mismatch: ${item.path}" }
+                done += item.size
+            }
             unchanged()
             val job = File(output, "PS2-ISO-build-${UUID.randomUUID()}"); check(job.mkdir()); File(job, "owner").writeText(OWNER)
             state(job, "writing"); val partial = File(job, "PS2-Edited.iso.partial")
@@ -136,15 +136,32 @@ class IsoProject private constructor(val original: File, private val image: Next
             } catch (e: Exception) { Files.deleteIfExists(partial.toPath()); state(job, "discarded"); throw e }
         }
     }
+    fun validateBoot() = withSource { source ->
+        val cnf = entries.values.singleOrNull { !it.directory && it.path == "SYSTEM.CNF" } ?: error("SYSTEM.CNF is required at the root.")
+        require(cnf.size <= 64 * 1024) { "SYSTEM.CNF is too large." }
+        val boot = open(cnf, source).use { NextIsoFiles.readLimited(it, 64 * 1024).also { bytes -> require(bytes.size.toLong() == cnf.size) { "SYSTEM.CNF size changed." } }.toString(Charsets.US_ASCII) }
+        val elf = Regex("(?im)^\\s*BOOT2\\s*=\\s*cdrom0?:[\\\\/]([^\\r\\n]+)").find(boot)?.groupValues?.get(1)?.trim()?.removeSuffix(";1")?.replace('\\', '/')
+            ?: error("SYSTEM.CNF needs a PS2 BOOT2 entry (PS1/CD images are not supported).")
+        require(entries.values.any { !it.directory && it.path == canonicalPath(elf) }) { "The BOOT2 executable is missing: $elf" }
+    }
+    fun verifySourceHashes(expected: Map<String, String>, progress: (com.armsx2.next.NextIsoBuilder.Progress) -> Unit, cancelled: () -> Boolean) = withSource { source ->
+        unchanged()
+        expected.forEach { (path, hash) ->
+            val item = entries[canonicalPath(path)] ?: error("Required base file missing: $path")
+            require(!item.directory)
+            require(digest(open(item, source), item.size, cancelled) { done -> progress(com.armsx2.next.NextIsoBuilder.Progress("Checking base game", done, item.size, path)) } == hash) { "Base game SHA-256 mismatch: $path" }
+        }
+        unchanged()
+    }
     private fun <T> withSource(work: (java.nio.channels.FileChannel?) -> T): T =
         if (fromFolder) work(null) else FileInputStream(original).use { work(it.channel) }
     /** ZIP-backed input stays open for the complete build; no large staging copy. */
-    fun addContent(path: String, size: Long, input: () -> InputStream) {
+    fun addContent(path: String, size: Long, expectedHash: String? = null, input: () -> InputStream) {
         val name = canonicalPath(path)
         require(size in 0..0xFFFFFFFFL && entries[name]?.directory != true)
         require(ancestors(name).none { entries[it]?.directory == false })
         ancestors(name).forEach { entries.putIfAbsent(it, Item(it, 0, directory = true)) }
-        entries[name] = Item(name, size, input = input, change = "Installer"); dirty = true
+        entries[name] = Item(name, size, input = input, expectedHash = expectedHash, change = "Installer"); dirty = true
     }
     companion object {
         private const val OWNER = "PS2 ISO Builder editor v1\n"

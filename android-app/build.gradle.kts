@@ -8,8 +8,8 @@ android {
         applicationId = "org.ps2isobuilder.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.1"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -25,7 +25,7 @@ android {
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/licenses").get().asFile)
 }
 val licenseAssets by tasks.registering(Sync::class) {
-    from(rootProject.file("LICENSE"), rootProject.file("THIRD_PARTY_NOTICES.md"), rootProject.file("LICENSES/Apache-2.0.txt"))
+    from(rootProject.file("LICENSE"), rootProject.file("THIRD_PARTY_NOTICES.md"), rootProject.file("LICENSES/Apache-2.0.txt"), rootProject.file("docs/PATCH_FORMAT.md"), rootProject.file("examples/install.txt"))
     into(layout.buildDirectory.dir("generated/licenses"))
 }
 tasks.named("preBuild") { dependsOn(licenseAssets) }

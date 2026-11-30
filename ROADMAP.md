@@ -26,6 +26,14 @@
 - [x] Preserve source files, empty folders, output verification and cancellation.
 - [ ] Additional archive-layout adapters as official installer formats evolve.
 
+## 0.4 - patch-only ZIP manifests
+
+- [x] Versioned install.txt format for explicit replacement/addition/removal plans.
+- [x] Optional base-game and payload SHA-256 validation.
+- [x] Full patch review in Android, desktop and CLI; builds bound to reviewed plans.
+- [x] Legacy installer compatibility and direct ZIP streaming; no ImgBurn required.
+- [x] Publisher guide and example install.txt.
+
 ## Later
 
 - [ ] Saved edit projects and comparison/export of change manifests.

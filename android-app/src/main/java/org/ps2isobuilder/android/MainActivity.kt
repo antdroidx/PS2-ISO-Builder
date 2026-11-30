@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     private var rows = emptyList<IsoProject.Item>()
     private var wasBusy = false
     private var seenResult: String? = null
+    private var shownReview: String? = null
     private var seenError: String? = null
     private var originalFile: File? = null
     private var installerFile: File? = null
@@ -72,11 +73,11 @@ class MainActivity : Activity() {
             addView(button("About") {
                 val version = packageManager.getPackageInfo(packageName, 0).versionName
                 AlertDialog.Builder(this@MainActivity).setTitle("PS2 ISO Builder $version")
-                    .setItems(arrayOf("GNU GPL license", "Third-party notices", "Source repository")) { _, index ->
-                        if (index == 2) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/antdroidx/PS2-ISO-Builder")))
+                    .setItems(arrayOf("GNU GPL license", "Third-party notices", "Patch ZIP guide", "Example install.txt", "Source repository")) { _, index ->
+                        if (index == 4) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/antdroidx/PS2-ISO-Builder")))
                         else {
-                            val content = assets.open(if (index == 0) "LICENSE" else "THIRD_PARTY_NOTICES.md").bufferedReader().use { it.readText() }
-                            AlertDialog.Builder(this@MainActivity).setTitle("Licenses").setView(ScrollView(this@MainActivity).apply { addView(text(content, 13f)) }).setPositiveButton("Close", null).show()
+                            val content = assets.open(arrayOf("LICENSE", "THIRD_PARTY_NOTICES.md", "PATCH_FORMAT.md", "install.txt")[index]).bufferedReader().use { it.readText() }
+                            AlertDialog.Builder(this@MainActivity).setTitle(if (index < 2) "Licenses" else "Patch ZIP format").setView(ScrollView(this@MainActivity).apply { addView(text(content, 13f)) }).setPositiveButton("Close", null).show()
                         }
                     }.setNegativeButton("Close", null).show()
             })
@@ -122,17 +123,18 @@ class MainActivity : Activity() {
         }, button("Recover…") { recover() }))
     }
     private fun ncaaPage() = column().apply {
-        addView(text("Create NCAA NEXT", 21f)); addView(text("Select your original NCAA Football 06 USA ISO and an official installer ZIP. Release number is unrestricted; the installer must use the mod/ layout and cleanup instructions. For other layouts, use Create from folder. Space required depends on the release. No BIOS required."))
+        addView(text("Create NCAA NEXT", 21f)); addView(text("Select your source ISO and a patch ZIP containing install.txt, or a legacy official installer ZIP. Review additions, replacements and removals before building. No ImgBurn or BIOS required."))
         val original = text(originalFile?.path ?: "Original ISO: not selected", 13f); addView(original)
         addView(button("Choose original ISO") { pick(false, setOf("iso")) { originalFile = it; original.text = it.path } })
         val installer = text(installerFile?.path ?: "Installer ZIP: not selected", 13f); addView(installer)
-        addView(button("Choose installer ZIP") { pick(false, setOf("zip")) { installerFile = it; installer.text = it.path } })
+        addView(button("Choose patch / installer ZIP") { pick(false, setOf("zip")) { installerFile = it; installer.text = it.path } })
         addView(button("Official installer download") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.armsx2.next.NextInstaller.DOWNLOAD_URL))) })
         val output = text(outputFolder?.path ?: "Output folder: not selected", 13f); addView(output)
         addView(button("Choose output folder") { pick(true) { outputFolder = it; output.text = it.path } })
-        addView(button("Create NCAA NEXT ISO") {
-            val source = requireNotNull(originalFile) { "Select the original ISO." }; val zip = requireNotNull(installerFile) { "Select the official installer ZIP." }; val folder = requireNotNull(outputFolder) { "Select the output folder." }
-            Jobs.start(this@MainActivity, "ncaa") { putExtra("original", source.path); putExtra("installer", zip.path); putExtra("output", folder.path) }
+        addView(button("Review patch and create ISO") {
+            val source = requireNotNull(originalFile) { "Select the original ISO." }; val zip = requireNotNull(installerFile) { "Select a patch or installer ZIP." }; val folder = requireNotNull(outputFolder) { "Select the output folder." }
+            Jobs.review = null; shownReview = null
+            Jobs.start(this@MainActivity, "review") { putExtra("original", source.path); putExtra("installer", zip.path); putExtra("output", folder.path) }
         })
         addView(text("Originals, existing images and saves are never replaced. You can leave this screen while the foreground operation runs.", 13f))
     }
@@ -166,6 +168,19 @@ class MainActivity : Activity() {
         if (!Jobs.busy && Jobs.error != null && Jobs.error != seenError) { seenError = Jobs.error; showError(Jobs.error!!) }
         if (!Jobs.busy && Jobs.result != null && Jobs.result != seenResult) { seenResult = Jobs.result
             AlertDialog.Builder(this).setTitle("Complete").setMessage(Jobs.result).setPositiveButton("Done", null).setNeutralButton("Copy path") { _, _ -> getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Output path", Jobs.result)) }.show()
+        }
+        val review = Jobs.review
+        if (!Jobs.busy && Jobs.error == null && review != null && shownReview != review.token) {
+            shownReview = review.token
+            val original = Jobs.reviewOriginal; val installer = Jobs.reviewInstaller; val output = Jobs.reviewOutput
+            AlertDialog.Builder(this).setTitle("Review patch changes")
+                .setView(ScrollView(this).apply { addView(text(review.text, 13f).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }) })
+                .setOnCancelListener { Jobs.review = null }
+                .setNegativeButton("Cancel") { _, _ -> Jobs.review = null }
+                .setPositiveButton("Create ISO") { _, _ -> guard {
+                    Jobs.review = null
+                    Jobs.start(this, "ncaa") { putExtra("original", original); putExtra("installer", installer); putExtra("output", output); putExtra("approval", review.token) }
+                } }.show()
         }
         wasBusy = Jobs.busy; handler.postDelayed(poll, 250)
     }
