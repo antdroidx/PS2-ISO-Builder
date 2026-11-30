@@ -134,3 +134,11 @@ all 82 file hashes against the reference (zero payload changes). Independent
 pycdlib verified all 82 UDF/ISO payloads. The resulting image is 3,817,193,472 bytes.
 Folder creation uses fresh ordering/mastering metadata; game boot was not tested.
 Final APK signer matches the retained certificate 712290ad...1a1abac.
+
+Final v0.3.0 CI run 46335459870 (source 5714580): Android plus Windows x64, Linux
+x64, macOS Apple Silicon and Intel build/test/package jobs all passed. Desktop
+jobs include independent UDF and extracted native launcher checks. Android CI
+compiles the device-test APK; actual emulator execution was performed locally.
+CI APK SHA-256: bfbb118a01461c9664d2522951dcfaca77b1bbfd05656654b2a44a44226e03d8.
+Downloaded CI APK installed and launched on the owned AVD. The duplicate main-branch
+workflow was cancelled intentionally; the tag workflow provides final evidence.
