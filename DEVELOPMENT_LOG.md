@@ -127,3 +127,10 @@ Signed Android release UI: selected a prepared synthetic game folder through the
 file browser, reviewed its files and saved a new ISO. Completion path was pulled
 and independently checked with pycdlib: both ISO/UDF files match. This UI test uses
 a synthetic executable fixture and does not constitute a game boot test.
+
+Full prepared-folder regression also passed: extracted the known working NCAA
+NEXT disc into a local source folder, built it with `create --folder`, and compared
+all 82 file hashes against the reference (zero payload changes). Independent
+pycdlib verified all 82 UDF/ISO payloads. The resulting image is 3,817,193,472 bytes.
+Folder creation uses fresh ordering/mastering metadata; game boot was not tested.
+Final APK signer matches the retained certificate 712290ad...1a1abac.

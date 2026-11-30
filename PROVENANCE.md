@@ -19,3 +19,8 @@ changed or required at runtime.
 The desktop editor, Swing interface, CLI, packaging and GitHub workflow are new.
 The UDF layout was originally cross-checked against the public mkps2iso reference;
 no authoring-tool binary is bundled.
+
+As of 0.3, user-facing NCAA creation uses the new version-neutral `NextInstaller`
+adapter and `IsoProject` verification/writer path. The pinned `NextIsoBuilder`
+and v17.1 manifest remain regression fixtures, not a runtime release restriction.
+Prepared-folder projects use direct file streams and a fresh zeroed system area.
