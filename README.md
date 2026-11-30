@@ -100,7 +100,8 @@ additions and removals. **ImgBurn is not needed.** Version text is descriptive;
 future releases using the same format do not require an app update.
 
 See the [patch format and publishing guide](docs/PATCH_FORMAT.md) and
-[example install.txt](examples/install.txt). Optional SHA-256 sections can identify
+[example install.txt](examples/install.txt), plus a complete
+[NEXT27 v17.2 example](examples/NEXT27-v17.2/README.md). Optional SHA-256 sections can identify
 the expected base game and verify patch payloads. Manifests are declarative data;
 no script or program in a ZIP runs. Source ISOs and existing files are retained.
 

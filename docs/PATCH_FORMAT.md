@@ -5,6 +5,9 @@ payload files it references. **ImgBurn, batch scripts, PowerShell, an emulator a
 a BIOS are not required.** A user selects their own source ISO. The builder reviews
 the declared changes and writes a new ISO9660/UDF image without changing that source.
 
+For a release-specific example, see [NEXT27 v17.2](../examples/NEXT27-v17.2/README.md),
+derived from its official START.BAT and actual payload hashes.
+
 ## Author a patch
 
 Start with [the example manifest](../examples/install.txt), edit the paths to match

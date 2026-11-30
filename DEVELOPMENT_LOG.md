@@ -196,3 +196,24 @@ guide/example; CI APK includes both as offline assets and installed as an update
 on the owned AVD. CI APK SHA-256:
 d2a0d37e94db7b9647159fca34be064845685f7d2d6ba638c79c19f6112eb86d.
 Final local APK About menu opened the bundled guide and example successfully.
+
+
+## NEXT27 v17.2 release-specific manifest example
+
+Added examples/NEXT27-v17.2/install.txt and packaging instructions, using START.BAT
+as requested for cleanup. Read the official v17.2 installer, verified its archive
+SHA-256 against GitHub's published asset digest (73e1fc32...c33f9d24), and expanded
+its QKL/CAFE wildcards against the original USA game inventory. Manifest declares
+19 replacements, 4 folder removals and 27 file removals, with two original-game
+file hashes and every payload SHA-256. It uses the existing mod/ layout; helper
+scripts and the three deleted empty QKL placeholders are not included as payloads.
+This is a full install from original NCAA Football 06 USA, not a patched-ISO updater.
+
+Validated with the existing 0.4.0 parser/CLI. All 352 expanded changes match the
+legacy v17.2 installer plan. A local-only patch ZIP containing the new manifest and
+19 payloads built successfully with approval and hash enforcement. Result is
+3,820,001,280 bytes with 82 files; every payload and LBA matches the existing v17.2
+reference image (zero added/removed/changed/relocated files). Independent pycdlib
+confirmed all 82 UDF/ISO payloads agree. No device/game boot test was performed.
+Only manifest/hash metadata and documentation are published; no patch/game payload,
+ISO, BIOS or installer helper is committed. No app code or app release is changed.
