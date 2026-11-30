@@ -142,3 +142,11 @@ compiles the device-test APK; actual emulator execution was performed locally.
 CI APK SHA-256: bfbb118a01461c9664d2522951dcfaca77b1bbfd05656654b2a44a44226e03d8.
 Downloaded CI APK installed and launched on the owned AVD. The duplicate main-branch
 workflow was cancelled intentionally; the tag workflow provides final evidence.
+
+
+## 0.3.1 - desktop heading correction
+
+User screenshot revealed that the desktop NCAA tab heading still displayed
+NCAA NEXT 27 v17.1 in the published 0.3.0 JAR. An earlier exact-string replacement
+missed that heading; other labels and the runtime installer adapter were updated.
+Corrected heading to generic NCAA NEXT. No ISO engine or installer behavior changed.

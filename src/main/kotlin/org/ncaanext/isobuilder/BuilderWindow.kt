@@ -121,7 +121,7 @@ class BuilderWindow : JFrame("PS2 ISO Builder — $VERSION") {
     private fun ncaa(): JPanel = JPanel(BorderLayout(12, 12)).apply {
         border = BorderFactory.createEmptyBorder(18, 18, 18, 18)
         val fields = JPanel().apply { layout = BoxLayout(this, BoxLayout.Y_AXIS) }
-        fields.add(JLabel("NCAA NEXT 27 v17.1 — original ISO + official installer ZIP"))
+        fields.add(JLabel("NCAA NEXT - original ISO + official installer ZIP"))
         fields.add(Box.createVerticalStrut(15))
         fun field(title: String, value: JTextField, directory: Boolean, extension: String? = null) {
             fields.add(JPanel(BorderLayout(8, 5)).apply {

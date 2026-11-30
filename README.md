@@ -15,12 +15,12 @@ Download platform packages from [Releases](https://github.com/antdroidx/PS2-ISO-
 
 | Platform | Package | Launch |
 |---|---|---|
-| Android 8+ | `PS2-ISO-Builder-0.3.0-Android.apk` | Install the independent `org.ps2isobuilder.android` app. |
+| Android 8+ | `PS2-ISO-Builder-0.3.1-Android.apk` | Install the independent `org.ps2isobuilder.android` app. |
 | Windows x64 | `windows-x64.zip` | Extract the entire folder; run `PS2-ISO-Builder.exe`. |
 | Linux x64 | `linux-x64.tar.gz` | Extract; run `./ps2-iso-builder` from its top folder. |
 | macOS 11+ Apple Silicon | `macos-arm64.tar.gz` | Extract; open the bundled `.app`. |
 | macOS 11+ Intel | `macos-x64.tar.gz` | Extract; open the bundled `.app`. |
-| Java 21+ | Executable `.jar` | `java -jar PS2-ISO-Builder-0.3.0.jar` |
+| Java 21+ | Executable `.jar` | `java -jar PS2-ISO-Builder-0.3.1.jar` |
 
 Desktop packages include their own Java runtime. Keep each package's application
 and runtime files together. macOS packages are not notarized; approval is controlled
@@ -120,13 +120,13 @@ physical-device testing performed by this project's agent.
 In the portable folder use `PS2-ISO-Builder-CLI.bat`. With Java 21+ use:
 
 ```text
-java -jar PS2-ISO-Builder-0.3.0.jar --help
-java -jar PS2-ISO-Builder-0.3.0.jar list --iso game.iso
-java -jar PS2-ISO-Builder-0.3.0.jar extract --iso game.iso --path DATA --output work
-java -jar PS2-ISO-Builder-0.3.0.jar edit --iso game.iso --output output --replace DATA/FILE.DAT=edited.dat --add EXTRA/NOTE.TXT=note.txt --remove DATA/UNUSED.DAT
-java -jar PS2-ISO-Builder-0.3.0.jar create --folder prepared-game --output output --label PS2_DISC
-java -jar PS2-ISO-Builder-0.3.0.jar ncaa --original original.iso --installer official.zip --output output
-java -jar PS2-ISO-Builder-0.3.0.jar recover --output output
+java -jar PS2-ISO-Builder-0.3.1.jar --help
+java -jar PS2-ISO-Builder-0.3.1.jar list --iso game.iso
+java -jar PS2-ISO-Builder-0.3.1.jar extract --iso game.iso --path DATA --output work
+java -jar PS2-ISO-Builder-0.3.1.jar edit --iso game.iso --output output --replace DATA/FILE.DAT=edited.dat --add EXTRA/NOTE.TXT=note.txt --remove DATA/UNUSED.DAT
+java -jar PS2-ISO-Builder-0.3.1.jar create --folder prepared-game --output output --label PS2_DISC
+java -jar PS2-ISO-Builder-0.3.1.jar ncaa --original original.iso --installer official.zip --output output
+java -jar PS2-ISO-Builder-0.3.1.jar recover --output output
 ```
 
 Quote arguments containing spaces. Output folders must already exist. Editing

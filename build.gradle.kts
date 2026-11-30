@@ -6,7 +6,7 @@ plugins {
     application
 }
 group = "org.ncaanext"
-version = "0.3.0"
+version = "0.3.1"
 repositories { mavenCentral() }
 kotlin { jvmToolchain(21) }
 application { mainClass.set("org.ncaanext.isobuilder.MainKt") }
