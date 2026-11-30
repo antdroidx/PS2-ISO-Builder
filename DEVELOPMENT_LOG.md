@@ -187,3 +187,12 @@ Signed release Android UI validation also passed: selected the synthetic source
 and patch ZIP, displayed all three operations, cancelled review, reopened review,
 approved the plan and produced an ISO. Independent pycdlib verified its 3 ISO/UDF
 payloads; the source ISO hash still matches the host fixture. No gameplay claimed.
+
+Final v0.4.0 CI run 46338893457 on source 36af204 passed all Android/Windows/Linux/
+macOS ARM64/Intel build jobs and release publication. Desktop jobs ran the host
+suite and independent filesystem/extracted launcher checks. The duplicate main
+workflow was intentionally cancelled. Downloaded Windows ZIP includes the authoring
+guide/example; CI APK includes both as offline assets and installed as an update
+on the owned AVD. CI APK SHA-256:
+d2a0d37e94db7b9647159fca34be064845685f7d2d6ba638c79c19f6112eb86d.
+Final local APK About menu opened the bundled guide and example successfully.
