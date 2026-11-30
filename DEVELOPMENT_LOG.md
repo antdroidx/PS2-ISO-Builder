@@ -150,3 +150,7 @@ User screenshot revealed that the desktop NCAA tab heading still displayed
 NCAA NEXT 27 v17.1 in the published 0.3.0 JAR. An earlier exact-string replacement
 missed that heading; other labels and the runtime installer adapter were updated.
 Corrected heading to generic NCAA NEXT. No ISO engine or installer behavior changed.
+
+Verified the rebuilt 0.3.1 JAR and the JAR inside the downloaded Windows CI ZIP:
+the generic NCAA heading is present and the old v17.1 heading is absent.
+This correction does not change the ISO engine or installer interpretation.
